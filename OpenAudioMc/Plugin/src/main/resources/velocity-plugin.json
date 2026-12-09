@@ -5,7 +5,8 @@
   "description": "OpenAudioMc: Proximity voice chat & audio plugin for Minecraft, no mods needed. Supports Bungeecord, Velocity, Spigot & more.",
   "authors": [
     "Mindgamesnl",
-    "fluse1367"
+    "fluse1367",
+    "Raphaello"
   ],
   "dependencies": [],
   "main": "com.craftmend.openaudiomc.velocity.OpenAudioMcVelocity"

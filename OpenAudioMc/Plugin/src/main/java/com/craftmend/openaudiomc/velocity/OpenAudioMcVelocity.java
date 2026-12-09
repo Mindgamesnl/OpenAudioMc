@@ -37,7 +37,7 @@ import java.time.Instant;
         id = "openaudiomc",
         name = "OpenAudioMc Bungee Plugin Port for Velocity",
         version = "6.10.18",
-        authors = {"Mindgamesnl", "fluse1367"},
+        authors = {"Mindgamesnl", "fluse1367", "Raphaello"},
         description = "OpenAudioMc: Proximity voice chat & audio plugin for Minecraft, no mods needed. Supports Bungeecord, Velocity, Spigot & more.",
         url = "https://openaudiomc.net/"
 )
