@@ -22,8 +22,9 @@ public class DurationFormatter {
 
     public static String formatDuration(long duration) {
 
-        // 1 year
-        if (duration > 525600) {
+        // anything a year or older, or a nonsensical future timestamp left behind by an
+        // out of range Instant, reads as never rather than a bogus duration
+        if (duration < 0 || duration > 525600) {
             return "Unknown/Never";
         }
 

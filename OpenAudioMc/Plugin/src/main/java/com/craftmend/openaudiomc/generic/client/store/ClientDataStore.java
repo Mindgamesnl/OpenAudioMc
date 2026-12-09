@@ -24,8 +24,10 @@ public class ClientDataStore extends DataStore {
             storeAsBlob = true
     )
     private DataStoreVersion dataStoreVersion = DataStoreVersion.WINTER_UPDATE;
-    @Column private Instant lastSeen = Instant.MIN;;
-    @Column private Instant lastVoiceConnection = Instant.MIN;
+    // "never" is EPOCH rather than Instant.MIN: MIN does not fit in a SQL timestamp, which silently
+    // wrapped into a year 169108098 date on older JVMs and throws outright from JDK 25 onwards.
+    @Column private Instant lastSeen = Instant.EPOCH;
+    @Column private Instant lastVoiceConnection = Instant.EPOCH;
     @Column private Boolean isVoiceBlocked = false;
 
     @Column(

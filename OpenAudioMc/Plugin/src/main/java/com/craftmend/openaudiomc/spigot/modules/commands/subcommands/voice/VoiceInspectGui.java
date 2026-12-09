@@ -33,7 +33,7 @@ public class VoiceInspectGui extends Menu {
                 .setName(OaColor.AQUA + "About " + targetName)
                 .setLore(new String[]{
                         OaColor.BLUE + "Last seen: " + OaColor.AQUA + DurationFormatter.formatDuration(Duration.between(targetData.getLastSeen(), Instant.now())),
-                        OaColor.BLUE + "Last VC connection: " + OaColor.AQUA + DurationFormatter.formatDuration(Duration.between(targetData.getLastSeen(), Instant.now())),
+                        OaColor.BLUE + "Last VC connection: " + OaColor.AQUA + DurationFormatter.formatDuration(Duration.between(targetData.getLastVoiceConnection(), Instant.now())),
                 })
                 .onClick((player, item) -> {})
         );
