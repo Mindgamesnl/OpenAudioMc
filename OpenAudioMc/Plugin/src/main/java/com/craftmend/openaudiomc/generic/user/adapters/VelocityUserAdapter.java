@@ -7,9 +7,6 @@ import com.craftmend.openaudiomc.velocity.utils.VelocityComponents;
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.proxy.Player;
 import lombok.AllArgsConstructor;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.event.HoverEvent;
 
 import java.util.UUID;
 
@@ -47,7 +44,7 @@ public class VelocityUserAdapter implements User<CommandSource> {
             return;
         }
 
-        sendClickable(t, hoverMessage, ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/" + command));
+        VelocityComponents.send(sender, RichText.clickableCommand(t, hoverMessage, command));
     }
 
     @Override
@@ -60,19 +57,7 @@ public class VelocityUserAdapter implements User<CommandSource> {
             return;
         }
 
-        sendClickable(t, hoverMessage, ClickEvent.clickEvent(ClickEvent.Action.OPEN_URL, url));
-    }
-
-    private void sendClickable(String text, String hoverMessage, ClickEvent clickEvent) {
-        Component message = toComponent(text)
-                .clickEvent(clickEvent)
-                .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, toComponent(hoverMessage)));
-
-        VelocityComponents.send(sender, message);
-    }
-
-    private Component toComponent(String text) {
-        return RichText.isRich(text) ? RichText.parse(text) : RichText.asLegacy(text);
+        VelocityComponents.send(sender, RichText.clickableUrl(t, hoverMessage, url));
     }
 
     @Override
