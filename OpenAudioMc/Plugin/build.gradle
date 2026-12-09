@@ -18,7 +18,7 @@ dependencies {
     // Shaded into the plugin jar
     implementation libs.nbt.api
     implementation(libs.storm) {
-        // Storm leaks Lombok onto its runtime classpath with a dynamic version
+        // Storm's Lombok is compile-only for us, keep it off the runtime classpath
         exclude group: 'org.projectlombok'
     }
     implementation libs.snakeyaml

@@ -22,8 +22,8 @@ snakeyaml = "2.6"
 sqlite = "3.53.2.1"
 lettuce = "6.8.2.RELEASE"
 gson = "2.14.0"
-nbt-api = "2.16.0"
-storm = "e1f961b"
+nbt-api = "2.16.1"
+storm = "1.2.9"
 wisp = "2.5.0"
 # Protocol-locked to the Socket.IO 2.x client in ./client, do not bump to 2.x
 socketio = "1.0.0"
@@ -65,7 +65,7 @@ sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite" }
 lettuce-core = { module = "io.lettuce:lettuce-core", version.ref = "lettuce" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 nbt-api = { module = "de.tr7zw:item-nbt-api", version.ref = "nbt-api" }
-storm = { module = "com.github.Mindgamesnl:Storm", version.ref = "storm" }
+storm = { module = "com.craftmend:storm", version.ref = "storm" }
 wisp = { module = "com.coreoz:wisp", version.ref = "wisp" }
 socketio-client = { module = "io.socket:socket.io-client", version.ref = "socketio" }
 

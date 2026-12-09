@@ -14,6 +14,13 @@ dependencyResolutionManagement {
     repositories {
         mavenCentral()
 
+        // Storm, our own ORM
+        maven {
+            name = 'pixelib'
+            url = 'https://repo.mats.coffee/repository/mats-public'
+            content { includeGroup 'com.craftmend' }
+        }
+
         maven {
             name = 'spigotmc'
             url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/'
