@@ -34,8 +34,9 @@ export class MediaEngine {
       this._ambianceInitialized = false;
     }
     try {
-      // Stop tracks first to avoid late events firing after channel is gone
-      Array.from(ch.tracks.values()).forEach((t) => { try { t.stop(); } catch (e) { /* ignore */ } });
+      // Stop tracks first to avoid late events firing after channel is gone.
+      // Destroy them here: stopping a track takes it out of the channel, so ch.destroy() no longer sees it.
+      Array.from(ch.tracks.values()).forEach((t) => { try { t.destroy(); } catch (e) { /* ignore */ } });
       ch.destroy();
     } finally {
       this.channels.delete(id);

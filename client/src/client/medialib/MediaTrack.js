@@ -100,7 +100,12 @@ export class MediaTrack {
       if (this.state === 'destroyed' || this.state === 'stopped') return;
       fn(...args);
     };
+    // A track that can't load or breaks while playing ends, so its channel is cleaned up
     const onErr = endGuard(() => {
+      this.failed = true;
+      this.errorCode = this.audio.error ? this.audio.error.code : null;
+      if (this._loadDone) this._loadDone();
+      this.stop();
     });
     const onEnd = endGuard(() => {
       // eslint-disable-next-line no-console
@@ -118,12 +123,18 @@ export class MediaTrack {
     this._handlers.ended = onEnd;
     this.audio.addEventListener('error', onErr);
     this.audio.addEventListener('ended', onEnd);
+    // A preloaded element may have failed before this track got it
+    if (this.audio.error) {
+      onErr();
+      return;
+    }
     const hasMeta = () => this.audio && ((Number.isFinite(this.audio.duration) && this.audio.duration > 0) || this.audio.readyState >= 1);
     if (hasMeta()) {
       this.state = 'ready';
       return;
     }
     await new Promise((resolve) => {
+      this._loadDone = resolve;
       const onMeta = endGuard(() => {
         cleanup();
         this.state = 'ready';
@@ -182,6 +193,7 @@ export class MediaTrack {
   async play() {
     if (this.state === 'destroyed' || this.state === 'stopped') return;
     if (this.state === 'idle') await this.load();
+    if (this.state === 'destroyed' || this.state === 'stopped') return;
     const myEpoch = ++this.epoch;
     this.state = 'playing';
     this.applyStartDateIfAny();
@@ -189,7 +201,12 @@ export class MediaTrack {
     if (prom && typeof prom.then === 'function') {
       try {
         await prom;
-      } catch (e) { /* ignore */
+      } catch (e) {
+        // AbortError is a normal stop during start. Anything else means the browser refused to play.
+        if (e && e.name !== 'AbortError') {
+          // eslint-disable-next-line no-console
+          console.warn(`[MediaTrack ${this.id}] Couldn't start playback: ${e.name}`);
+        }
       }
     }
     if (this.epoch !== myEpoch) {
@@ -249,8 +266,11 @@ export class MediaTrack {
       this._handlers.ended = null;
     } catch (e) { /* ignore */
     }
-    // Remove the element; avoid clearing src to prevent “Empty src attribute” errors
+    // Drop the source so the browser frees the connection and the buffer.
+    // Removing the attribute doesn't raise the error an empty src does.
     try {
+      this.audio.removeAttribute('src');
+      this.audio.load();
       this.audio.remove();
     } catch (e) { /* ignore */
     }

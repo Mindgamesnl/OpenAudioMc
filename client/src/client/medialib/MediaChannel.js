@@ -130,15 +130,14 @@ export class MediaChannel {
       return;
     }
 
+    // Fade on clock time, a throttled background tab fires this timer far less often
     const interval = 25;
-    const steps = Math.ceil(ms / interval) || 1;
+    const startedAt = performance.now();
     const inhibited = !!(this._inhibitorActive && !this._isDestroying);
     const start = inhibited ? this.baseVolumePct : this.currentVolumePct;
     const delta = targetPct - start;
-    let n = 0;
     const id = setInterval(() => {
-      n++;
-      const x = Math.min(1, n / steps);
+      const x = Math.min(1, (performance.now() - startedAt) / ms);
       const vol = start + delta * x * x; // ease-in quadratic
       if (inhibited) {
         // Only update the underlying base; keep audible volume clamped until inhibitor is gone
@@ -147,7 +146,7 @@ export class MediaChannel {
         this.currentVolumePct = vol;
       }
       this.updateVolumeFromMaster();
-      if (n >= steps) {
+      if (x >= 1) {
         clearInterval(id);
         this.fadeTimers.delete(id);
         // Commit the base to target at the end of a base fade
@@ -186,17 +185,15 @@ export class MediaChannel {
     }
 
     const interval = 25;
-    const steps = Math.ceil(ms / interval) || 1;
+    const startedAt = performance.now();
     const start = this.currentVolumePct;
     const delta = targetPct - start;
-    let n = 0;
     const id = setInterval(() => {
-      n++;
-      const x = Math.min(1, n / steps);
+      const x = Math.min(1, (performance.now() - startedAt) / ms);
       const vol = start + delta * x * x;
       this.currentVolumePct = vol;
       this.updateVolumeFromMaster();
-      if (n >= steps) {
+      if (x >= 1) {
         clearInterval(id);
         this.currentFadeTimers.delete(id);
         finish();

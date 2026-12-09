@@ -6,10 +6,34 @@ import { AudioPreloader } from '../../preloading/AudioPreloader';
 import { MEDIA_MUTEX } from '../../../util/mutex';
 import { AudioSourceProcessor } from '../../../util/AudioSourceProcessor';
 import { TimeService } from '../../time/TimeService';
+import { SocketManager } from '../SocketModule';
+import * as PluginChannel from '../../../util/PluginChannel';
 
 const sourceRewriter = new AudioSourceProcessor();
 
+const MEDIA_ERRORS = {
+  1: 'MEDIA_ERR_ABORTED', 2: 'MEDIA_ERR_NETWORK', 3: 'MEDIA_ERR_DECODE', 4: 'MEDIA_ERR_SRC_NOT_SUPPORTED',
+};
+
+// Tell the plugin when a track failed to load or broke while playing
+function reportFailure(track) {
+  const mediaError = track.failed ? MEDIA_ERRORS[track.errorCode] : null;
+  if (mediaError) SocketManager.send(PluginChannel.MEDIA_FAILURE, { mediaError, source: track.source });
+}
+
 export async function handleCreateMedia(data) {
+  // Load and play outside the lock, a slow or broken source must not block other packets
+  let track = null;
+  await MEDIA_MUTEX.lock();
+  try {
+    track = await createMedia(data);
+  } finally {
+    MEDIA_MUTEX.unlock();
+  }
+  if (track) await track.play();
+}
+
+async function createMedia(data) {
   function convertDistanceToVolume(maxDistance, currentDistance) {
     return Math.round(((maxDistance - currentDistance) / maxDistance) * 100);
   }
@@ -41,10 +65,15 @@ export async function handleCreateMedia(data) {
 
     // eslint-disable-next-line no-console
     console.log(`[Playlist ${id}] Acquiring mutex...`);
+    let track = null;
+    let oldTracks = [];
     await MEDIA_MUTEX.lock();
     // eslint-disable-next-line no-console
     console.log(`[Playlist ${id}] Mutex acquired`);
     try {
+      // The channel was stopped or replaced, stopping a track also ends it
+      if (engine.channels.get(id) !== channel) return;
+
       // Select next random track (avoiding the last one if possible)
       const nextIndex = getRandomIndex(playlistData.sources.length, playlistData.lastIndex);
       playlistData.lastIndex = nextIndex;
@@ -60,14 +89,14 @@ export async function handleCreateMedia(data) {
       } catch (e) {
         // eslint-disable-next-line no-console
         console.error(`Failed to load next playlist track from ${nextSource}`, e);
-        MEDIA_MUTEX.unlock();
         return;
       }
+      if (engine.channels.get(id) !== channel) return;
 
       // Create new track for the next source
       // IMPORTANT: Don't use the original startInstant/startAtMillis for transitions!
       // Those are for syncing the FIRST track. Subsequent tracks should start from 0.
-      const track = new MediaTrack({
+      track = new MediaTrack({
         id: `${id}::${nextIndex}`,
         source: nextSource,
         audio: preloaded,
@@ -81,14 +110,16 @@ export async function handleCreateMedia(data) {
       // Set up end handler for continuous looping
       // eslint-disable-next-line no-console
       console.log(`[Playlist ${id}] Setting up onEnded handler for track ${nextIndex}`);
+      const nextTrack = track;
       track.onEnded(() => {
         // eslint-disable-next-line no-console
         console.log(`[Playlist ${id}] Track ${nextIndex} ended, calling playNextFromPlaylist`);
+        if (playlistGaveUp(channel, engine, nextTrack)) return;
         playNextFromPlaylist(channel, engine, id, fadeTime, muteRegions, muteSpeakers, startInstant, startAtMillis, speed);
       });
 
       // Remove old track and add new one
-      const oldTracks = Array.from(channel.tracks.values());
+      oldTracks = Array.from(channel.tracks.values());
       // eslint-disable-next-line no-console
       console.log(`[Playlist ${id}] Found ${oldTracks.length} old tracks to clean up`);
 
@@ -112,29 +143,45 @@ export async function handleCreateMedia(data) {
       // eslint-disable-next-line no-console
       console.log(`[Playlist ${id}] Adding new track ${track.id} to channel`);
       channel.addTrack(track);
-
-      // Start playback
-      // eslint-disable-next-line no-console
-      console.log(`[Playlist ${id}] Starting playback of track ${nextIndex}`);
-      await track.play();
-
-      // Clean up old tracks after new one starts
-      // Callbacks already cleared above before channel operations
-      // eslint-disable-next-line no-console
-      console.log(`[Playlist ${id}] Destroying ${oldTracks.length} old tracks`);
-      oldTracks.forEach((t) => {
-        try {
-          // eslint-disable-next-line no-console
-          console.log(`[Playlist ${id}] Destroying track ${t.id}`);
-          t.destroy();
-        } catch (e) {
-          // eslint-disable-next-line no-console
-          console.error(`[Playlist ${id}] Error destroying track ${t.id}:`, e);
-        }
-      });
     } finally {
       MEDIA_MUTEX.unlock();
     }
+
+    // Start playback outside the lock, a slow or broken entry must not block other packets
+    // eslint-disable-next-line no-console
+    console.log(`[Playlist ${id}] Starting playback of track ${track.id}`);
+    await track.play();
+
+    // Clean up old tracks after new one starts
+    // Callbacks already cleared above before channel operations
+    // eslint-disable-next-line no-console
+    console.log(`[Playlist ${id}] Destroying ${oldTracks.length} old tracks`);
+    oldTracks.forEach((t) => {
+      try {
+        // eslint-disable-next-line no-console
+        console.log(`[Playlist ${id}] Destroying track ${t.id}`);
+        t.destroy();
+      } catch (e) {
+        // eslint-disable-next-line no-console
+        console.error(`[Playlist ${id}] Error destroying track ${t.id}:`, e);
+      }
+    });
+  }
+
+  // Count entries that failed in a row. Stop the playlist when every entry failed, or it would retry forever.
+  function playlistGaveUp(channel, engine, endedTrack) {
+    const { playlistData } = channel;
+    if (!playlistData) return false;
+    playlistData.failures = endedTrack.failed ? (playlistData.failures || 0) + 1 : 0;
+    // Report a broken entry once, a looping playlist picks it again and again
+    playlistData.reported = playlistData.reported || new Set();
+    if (endedTrack.failed && !playlistData.reported.has(endedTrack.source)) {
+      playlistData.reported.add(endedTrack.source);
+      reportFailure(endedTrack);
+    }
+    if (playlistData.failures < playlistData.sources.length) return false;
+    engine.removeChannel(channel.id);
+    return true;
   }
 
   const looping = data.media.loop;
@@ -150,8 +197,6 @@ export async function handleCreateMedia(data) {
   const { startAtMillis } = data.media;
   const { speed } = data.media;
   let volume = 100;
-
-  await MEDIA_MUTEX.lock();
 
   // Detect and handle playlists BEFORE translation
   let isPlaylist = false;
@@ -196,8 +241,7 @@ export async function handleCreateMedia(data) {
   } catch (e) {
     // eslint-disable-next-line no-console
     console.error(`Failed to load audio from ${selectedSource}`, e);
-    MEDIA_MUTEX.unlock();
-    return;
+    return null;
   }
 
   // only if its a new version and provided, then use that volume
@@ -258,11 +302,13 @@ export async function handleCreateMedia(data) {
 
   if (speed != null && speed !== 1 && speed !== 0) track.setPlaybackSpeed(speed);
   newChannel.addTrack(track);
+  if (!isPlaylist) track.onEnded(() => reportFailure(track));
 
   // Handle track end based on playlist mode
   if (isPlaylist && looping) {
     // Looping playlist: play next track on end
     track.onEnded(() => {
+      if (playlistGaveUp(newChannel, engine, track)) return;
       playNextFromPlaylist(newChannel, engine, id, fadeTime, muteRegions, muteSpeakers, startInstant, startAtMillis, speed);
     });
   } else if (!isPlaylist && !looping) {
@@ -292,8 +338,5 @@ export async function handleCreateMedia(data) {
     }
   }
 
-  MEDIA_MUTEX.unlock();
-  // Start playback via MediaTrack
-  if (doPickup) { /* startInstant already handled by track */ }
-  await track.play();
+  return track;
 }

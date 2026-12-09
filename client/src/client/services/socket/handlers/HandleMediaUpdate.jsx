@@ -11,7 +11,8 @@ export async function handleMediaUpdate(data) {
     const engine = MediaManager.engine instanceof MediaEngine ? MediaManager.engine : null;
     if (engine) {
       const ch = engine.channels.get(id);
-      if (ch) {
+      // A channel that is fading out to stop keeps fading, a late update must not bring it back up
+      if (ch && !ch._isDestroying) {
         if (volume != null) {
           ch.fadeTo(volume, fadeTimeMs);
         }
