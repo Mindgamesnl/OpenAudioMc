@@ -1,20 +1,23 @@
 import React from 'react';
-import { Globe } from 'lucide-react';
 import PropTypes from 'prop-types';
 import { compareProdVersions } from '../../client/util/versioning';
 import { getGlobalState } from '../../state/store';
 import { VERSION } from '../../build';
+import { Hero, accentOr } from './Panels';
+import TicketShell from './TicketShell';
 
 export class BaseSegmentedPage extends React.Component {
   // prop types
   static propTypes = {
     showVersion: PropTypes.bool,
+    welcome: PropTypes.bool,
     noFooter: PropTypes.bool,
   };
 
   // default props
   static defaultProps = {
     showVersion: false,
+    welcome: false,
     noFooter: false,
   };
 
@@ -43,64 +46,18 @@ export class BaseSegmentedPage extends React.Component {
 
   render() {
     const { settings } = getGlobalState();
-    let {
-      backgroundImage,
-    } = settings;
-    const { accentColor, serverDisplayName, logoImage } = settings;
-
-    // do we have a previous background image or accent color?
-    if (backgroundImage != null && backgroundImage !== '') {
-      // sanity check, make sure it ends with .png, .jpg, jpeg, webp or gif
-      const lower = backgroundImage.toLowerCase();
-      if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.webp') || lower.endsWith('.gif')) {
-        backgroundImage = `url(${backgroundImage})`;
-      }
-    } else {
-      // default to our local
-      backgroundImage = 'url(assets/clientbg.jpg)';
-    }
-
-    document.documentElement.style.setProperty('--accent-color', accentColor);
+    const serverName = settings.serverDisplayName || 'OpenAudioMc';
 
     return (
-      <div className="h-full bg-black flex flex-col overflow-auto">
-        {/* Background */}
-        <div className="fixed inset-0 bg-black z-0 overflow-hidden">
-          <div
-            className="absolute inset-0 opacity-30 z-0"
-            style={{
-              backgroundPosition: 'center',
-              backgroundImage,
-              backgroundSize: 'cover',
-            }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black opacity-90 z-1" />
-        </div>
-
-        {/* Main content container */}
-        <div className="flex-grow flex items-center justify-center z-10 py-8">
-          <div className="container mx-auto flex flex-col lg:flex-row items-center justify-center gap-8 px-4 pb-16 sm:pb-0">
-            {React.cloneElement(this.props.children, {
-              accentColor,
-              serverDisplayName,
-              logoImage,
-            })}
-          </div>
-        </div>
-
-        {/* Footer */}
-        {!this.props.noFooter ? (
-          <div className="relative w-full p-4 mt-auto flex flex-col sm:flex-row justify-between items-center text-xs text-gray-500 bg-gray-900 border-t border-gray-800 z-10">
-            <div className="mb-2 sm:mb-0 text-center sm:text-left">
-              &copy; OpenAudioMc 2016-2025. All Rights Reserved.
-            </div>
-            <div className="flex flex-col sm:flex-row items-center sm:space-x-6 space-y-2 sm:space-y-0">
+      <TicketShell
+        title={this.props.welcome ? <Hero text={`Welcome to ${serverName}`} name={serverName} /> : null}
+        footer={!this.props.noFooter ? (
+          <div className="oa-foot">
+            <span>&copy; OpenAudioMc 2016-2026. All Rights Reserved.</span>
+            <span className="flex gap-5">
               {this.props.showVersion ? (
-                <a
-                  href="https://openaudiomc.net/docs/client_major_changelog"
-                  className="text-gray-500 hover:text-white flex items-center transition-colors duration-200"
-                >
-                  <span className="text-sm font-mono">
+                <a href="https://openaudiomc.net/docs/client_major_changelog">
+                  <span className="font-mono">
                     Version
                     {' '}
                     {VERSION.revision}
@@ -112,17 +69,17 @@ export class BaseSegmentedPage extends React.Component {
                   </span>
                 </a>
               ) : null}
-              <a
-                href="https://openaudiomc.net/"
-                className="text-gray-500 hover:text-white flex items-center transition-colors duration-200"
-              >
-                <Globe size={14} className="mr-1" />
-                <span>Website</span>
-              </a>
-            </div>
+              <a href="https://openaudiomc.net/">Website</a>
+            </span>
           </div>
         ) : null}
-      </div>
+      >
+        {React.cloneElement(this.props.children, {
+          accentColor: accentOr(settings.accentColor),
+          serverDisplayName: settings.serverDisplayName,
+          logoImage: settings.logoImage,
+        })}
+      </TicketShell>
     );
   }
 }

@@ -1,7 +1,6 @@
 import React from 'react';
 import { connect } from 'react-redux';
 import PropTypes from 'prop-types';
-import './loading.css';
 import { LoadingSpinnerBox } from '../../components/loading/LoadingSpinnerBox';
 import { VERSION } from '../../build';
 import { BaseSegmentedPage } from '../../components/layout/BaseSegmentedPage';

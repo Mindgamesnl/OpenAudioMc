@@ -6,12 +6,9 @@ export default function CompactDebugPanel(props) {
 
   if (!data || data.length === 0) {
     return (
-      <div className="bg-black bg-opacity-30 rounded-lg p-3 border border-gray-600 border-opacity-30">
-        <div className="flex items-center space-x-2 mb-2">
-          <div className="w-2 h-2 bg-gray-500 rounded-full" />
-          <span className="text-white font-medium text-sm">{title}</span>
-        </div>
-        <p className="text-gray-400 text-xs">No data</p>
+      <div className="oa-panel p-3">
+        <span className="text-white font-bold text-sm">{title}</span>
+        <p className="oa-small">No data</p>
       </div>
     );
   }
@@ -34,20 +31,20 @@ export default function CompactDebugPanel(props) {
   }).join(' ');
 
   return (
-    <div className="bg-black bg-opacity-30 rounded-lg p-3 border border-gray-600 border-opacity-30">
+    <div className="oa-panel p-3">
       {/* Header */}
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center space-x-2">
-          <div className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
-          <span className="text-white font-medium text-sm">{title}</span>
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-2.5 h-2.5 flex-shrink-0" style={{ backgroundColor: color }} />
+          <span className="text-white font-bold text-sm truncate">{title}</span>
         </div>
-        <span className="text-gray-300 font-mono text-xs">
+        <span className="text-white font-mono text-xs">
           {typeof latest === 'number' ? latest.toFixed(2) : latest}
         </span>
       </div>
 
       {/* Mini Sparkline */}
-      <div className="mb-3 overflow-hidden">
+      <div className="oa-well mb-3 overflow-hidden">
         <svg
           width="100%"
           height="64"
@@ -68,25 +65,25 @@ export default function CompactDebugPanel(props) {
       {/* Stats Grid */}
       <div className="grid grid-cols-2 gap-2 text-xs">
         <div className="flex justify-between">
-          <span className="text-gray-400">Max:</span>
+          <span className="oa-muted">Max:</span>
           <span className="text-white font-mono">
             {typeof highest === 'number' ? highest.toFixed(2) : highest}
           </span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-400">Min:</span>
+          <span className="oa-muted">Min:</span>
           <span className="text-white font-mono">
             {typeof lowest === 'number' ? lowest.toFixed(2) : lowest}
           </span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-400">Avg:</span>
+          <span className="oa-muted">Avg:</span>
           <span className="text-white font-mono">
             {typeof average === 'number' ? average.toFixed(2) : average}
           </span>
         </div>
         <div className="flex justify-between">
-          <span className="text-gray-400">Pts:</span>
+          <span className="oa-muted">Pts:</span>
           <span className="text-white font-mono">{data.length}</span>
         </div>
       </div>

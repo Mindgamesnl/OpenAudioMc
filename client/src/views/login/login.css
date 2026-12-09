@@ -1,0 +1,16 @@
+/* Minecraft's chat cursor blinks on and off with no fade */
+.mc-cursor {
+    animation: mc-cursor-blink 0.6s steps(1, end) infinite;
+}
+
+@keyframes mc-cursor-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mc-cursor {
+        animation: none;
+    }
+}

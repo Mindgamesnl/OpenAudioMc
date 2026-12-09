@@ -1,23 +1,20 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import './oabutton.css';
 
 export function VoicePageButton(props) {
   return (
     <button
       type="button"
       className={
-        `oa-button-modern ${
-          props.highlighted && props.highlightRed ? 'button-off ' : ''
-        }${props.highlighted && props.highlightGreen ? 'button-on ' : ''
-        }${props.isDisabled ? 'disabled ' : ''}`
+        `oa-btn ${
+          props.highlighted && props.highlightRed ? 'oa-btn-danger ' : ''
+        }${props.highlighted && props.highlightGreen ? 'oa-btn-primary ' : ''
+        }${props.isDisabled ? 'opacity-50 ' : ''}`
       }
       onClick={props.onClick}
       disabled={props.isEnabled}
     >
-      <div className="content">
-        {props.children}
-      </div>
+      {props.children}
     </button>
   );
 }

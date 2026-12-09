@@ -1,47 +1,63 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { BlackoutPage } from '../../components/layout/BlackoutPage';
+import { BaseSegmentedPage } from '../../components/layout/BaseSegmentedPage';
+import { ErrorPanel } from '../../components/layout/ErrorPanel';
+
+const SUPPORT = <a href="https://discord.openaudiomc.net/">discord.openaudiomc.net</a>;
+
+function BlockedMessage({ isPersonalBlock, isValidationError }) {
+  if (isValidationError) {
+    return (
+      <ErrorPanel title="Client not whitelisted">
+        <p>
+          This client isn&apos;t whitelisted for this server.
+          Set this client as the base URL in your account and try again.
+        </p>
+      </ErrorPanel>
+    );
+  }
+
+  if (isPersonalBlock) {
+    return (
+      <ErrorPanel title="You're blocked">
+        <p>
+          You&apos;re blocked from using OpenAudioMc. To appeal, contact support at
+          {' '}
+          {SUPPORT}
+          .
+        </p>
+      </ErrorPanel>
+    );
+  }
+
+  return (
+    <ErrorPanel title="This server is blocked">
+      <p>This server or account is blocked from using OpenAudioMc, possibly for a limited time.</p>
+      <p>
+        If you own this server, contact support at
+        {' '}
+        {SUPPORT}
+        {' '}
+        to appeal.
+      </p>
+    </ErrorPanel>
+  );
+}
+
+BlockedMessage.propTypes = {
+  isPersonalBlock: PropTypes.bool.isRequired,
+  isValidationError: PropTypes.bool.isRequired,
+};
 
 function BlockedLoginView(props) {
   return (
-    <BlackoutPage>
-      <div className="py-12">
-        <div className="card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100">
-          <div className="card-body">
-            <div>
-              {!props.isValidationError && props.isPersonalBlock ? (
-                <p className="w-80 text-center text-sm mb-8 text-white tracking-wide cursor-pointer">
-                  You are currently blocked from using OpenAudioMc. Please contact support at
-                  {' '}
-                  <a href="https://discord.openaudiomc.net/">https://discord.openaudiomc.net/</a>
-                  {' '}
-                  to appeal.
-                </p>
-              ) : null}
-
-              {!props.isValidationError && !props.isPersonalBlock && (
-                <p className="w-80 text-center text-sm mb-8 text-white tracking-wide cursor-pointer">
-                  This server/account is (temporarily) blocked from using OpenAudioMc.
-                  If you&apos;re the owner of this server, please contact support at
-                  {' '}
-                  <a href="https://discord.openaudiomc.net/">https://discord.openaudiomc.net/</a>
-                  {' '}
-                  to appeal.
-                </p>
-              )}
-
-              {props.isValidationError ? (
-                <p className="w-80 text-center text-sm mb-8 text-white tracking-wide cursor-pointer">
-                  This client is not whitelisted to be used on this server. Please set this client as your base url in
-                  your account and try again.
-                </p>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      </div>
-    </BlackoutPage>
+    <BaseSegmentedPage>
+      <BlockedMessage
+        isPersonalBlock={props.isPersonalBlock}
+        isValidationError={props.isValidationError}
+      />
+    </BaseSegmentedPage>
   );
 }
 

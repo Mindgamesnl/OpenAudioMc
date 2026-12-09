@@ -123,89 +123,54 @@ class DebugPage extends React.Component {
     const log = getDebugLog();
 
     return (
-      <div className="h-full w-full overflow-y-auto bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
-        {/* Compact Header */}
-        <div className="sticky top-0 z-10 backdrop-blur-xl bg-black bg-opacity-40 border-b border-white border-opacity-10">
-          <div className="max-w-7xl mx-auto px-4 py-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-3">
-                <div className="p-2 bg-red-500 bg-opacity-20 backdrop-blur-lg rounded-lg border border-red-500 border-opacity-30">
-                  <svg className="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
-                  </svg>
-                </div>
-                <div>
-                  <h1 className="text-xl font-bold text-white">Debug Console</h1>
-                  <p className="text-xs text-gray-400">Real-time system diagnostics</p>
-                </div>
-              </div>
-              <div className="text-xs text-gray-400">
-                Press
-                {' '}
-                <kbd className="px-1.5 py-0.5 bg-gray-700 rounded text-blue-300 font-mono">d</kbd>
-                {' '}
-                to toggle
-              </div>
-            </div>
+      <div className="flex flex-col gap-5">
+        <div className="oa-head">
+          <h1 className="oa-pix">Debug console</h1>
+          <span>
+            Press
+            {' '}
+            <kbd className="oa-kbd">d</kbd>
+            {' '}
+            to close
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <CompactSystemInfo />
+          <CompactTransceiversPanel transceiverNames={this.state.transceiverNames} />
+          <div className="md:col-span-2">
+            <CompactSpatialPanel
+              playerLocation={this.state.playerLocation}
+              peers={this.state.peers}
+              speakers={this.state.speakers}
+            />
           </div>
         </div>
 
-        {/* High Density Content Grid */}
-        <div className="max-w-7xl mx-auto p-4 space-y-4">
-
-          {/* Top Row - System Info & Quick Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            <CompactSystemInfo />
-            <CompactTransceiversPanel transceiverNames={this.state.transceiverNames} />
-            <div className="md:col-span-2">
-              <CompactSpatialPanel
-                playerLocation={this.state.playerLocation}
-                peers={this.state.peers}
-                speakers={this.state.speakers}
-              />
+        {this.state.panels.length > 0 && (
+          <div>
+            <div className="oa-head mb-2">
+              <h2 className="oa-pix" style={{ fontSize: 20 }}>Performance metrics</h2>
+              <span>
+                {this.state.panels.length}
+                {' '}
+                active
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+              {this.state.panels}
             </div>
           </div>
+        )}
 
-          {/* Performance Metrics Grid */}
-          {this.state.panels.length > 0 && (
-            <div className="space-y-3">
-              <div className="flex items-center space-x-2">
-                <div className="w-2 h-2 bg-blue-400 rounded-full" />
-                <h2 className="text-white font-semibold">Performance Metrics</h2>
-                <span className="text-gray-400 text-xs">
-                  (
-                  {this.state.panels.length}
-                  {' '}
-                  active)
-                </span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-3">
-                {this.state.panels}
-              </div>
-            </div>
-          )}
-
-          {/* Audio Mixer State - Enhanced Visual Representation */}
-          <div className="space-y-3">
-            <div className="flex items-center space-x-2">
-              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-              <h2 className="text-white font-semibold">Audio Mixer State</h2>
-            </div>
-            <div className="bg-black bg-opacity-20 rounded-xl p-4 border border-white border-opacity-10">
-              <EnhancedMixerView />
-            </div>
+        <div>
+          <div className="oa-head mb-2">
+            <h2 className="oa-pix" style={{ fontSize: 20 }}>Audio mixer</h2>
           </div>
-
-          {/* System Logs */}
-          <div className="space-y-3">
-            <div className="flex items-center space-x-2">
-              <div className="w-2 h-2 bg-yellow-400 rounded-full" />
-              <h2 className="text-white font-semibold">System Logs</h2>
-            </div>
-            <CompactLogViewer log={log} />
-          </div>
-
+          <EnhancedMixerView />
         </div>
+
+        <CompactLogViewer log={log} />
       </div>
     );
   }

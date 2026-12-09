@@ -10,11 +10,7 @@ function ServerConnectionWarning(props) {
   const message = msg('network.serverUnhealthy').replace('{serverName}', props.settings.serverDisplayName || 'the server');
 
   return (
-    <div className="pb-4">
-      <div className="bg-red-500 border border-red-400 text-white font-extrabold px-4 py-3 rounded relative flex justify-center" role="alert">
-        <span className="block">{message}</span>
-      </div>
-    </div>
+    <div className="oa-notice mb-4" role="alert">{message}</div>
   );
 }
 

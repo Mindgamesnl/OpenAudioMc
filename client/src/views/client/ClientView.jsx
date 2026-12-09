@@ -1,7 +1,7 @@
 import React from 'react';
 import { connect } from 'react-redux';
 import TabWindow, { TabPage } from '../../components/tabwindow/TabWindow';
-import VoicePage from './pages/voice/VoicePage';
+import VoicePage, { VoicePageSide } from './pages/voice/VoicePage';
 import ResetLanguageBanner from '../../components/language/ResetLanguageBanner';
 import SettingsPage from './pages/settings/SettingsPage';
 import { LoadingSpinnerBox } from '../../components/loading/LoadingSpinnerBox';
@@ -33,8 +33,8 @@ function ClientView(props) {
   const { title, message, footer } = props.loadingOverlay;
 
   return (
-    <div className="app">
-      <div className="wrapper">
+    <div>
+      <div>
         <TabWindowMemo>
           <TabPage
             name={getTranslation(null, 'navbar.audio')}
@@ -47,6 +47,7 @@ function ClientView(props) {
             hidden={(!props.voiceReady && !props.voiceLoading && !props.voiceError)}
             buttonContent={<IconMemos.VoiceChat />}
             content={<VoicePageMemo />}
+            side={props.voiceReady ? <VoicePageSide /> : null}
             subtext={props.voicePeerCount > 0 ? `${props.voicePeerCount} ${
               props.voicePeerCount === 1 ? getTranslation(null, 'vc.person')
                 : getTranslation(null, 'vc.people')
@@ -65,6 +66,7 @@ function ClientView(props) {
             hidden={!props.debugMode}
             buttonContent={<IconMemos.Debug />}
             content={<DebugPage />}
+            wide
             transparentNavbar
           />
         </TabWindowMemo>

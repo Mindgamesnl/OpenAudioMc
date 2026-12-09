@@ -47,30 +47,11 @@ export function ChecklistItem(props) {
   }
 
   return (
-    <div
-      className="flex items-start p-4 rounded-lg backdrop-blur-sm bg-black bg-opacity-40 border border-gray-800 shadow-md w-max max-w-2xl break-words"
-      style={{ boxShadow: 'inset 0 1px 0 0 rgba(255,255,255,0.05)' }}
-    >
-      <div
-        className="flex-shrink-0 p-2 rounded-full bg-gray-900 bg-opacity-70 border border-gray-700 mt-1"
-        style={{
-          // eslint-disable-next-line no-nested-ternary
-          boxShadow: props.checked
-            ? '0 0 10px rgba(34, 197, 94, 0.3)'
-            : props.loading
-              ? '0 0 10px rgba(255, 255, 255, 0.2)'
-              : '0 0 10px rgba(239, 68, 68, 0.3)',
-        }}
-      >
-        {svg}
-      </div>
-      <div className="ml-4 flex-1 overflow-hidden">
-        <div className="text-lg font-medium text-white break-words">
-          {props.text}
-        </div>
-        <div className="text-sm text-gray-300 break-words">
-          {props.subtext}
-        </div>
+    <div className="flex items-center gap-3 break-words">
+      <div className="oa-well w-10 h-10 flex-shrink-0 flex items-center justify-center">{svg}</div>
+      <div className="min-w-0">
+        <div className="oa-row-title">{props.text}</div>
+        <div className="oa-small">{props.subtext}</div>
       </div>
     </div>
   );

@@ -1,6 +1,5 @@
 import React from 'react';
 import { connect } from 'react-redux';
-import { Volume2, Mic, MicOff } from 'lucide-react';
 import { setGlobalState } from '../../../state/store';
 import { reRenderAllGainNodes } from '../../../client/services/voice/VoiceModule';
 import { msg } from '../../../client/OpenAudioAppContainer';
@@ -51,18 +50,8 @@ class VoiceQuickSettings extends React.Component {
     // are we moderating? then only show that banner
     if (this.props.isModerating) {
       return (
-        <div className="content-section  pt-5">
-          <div className="content-wrapper-box audio-content full bg-red-800">
-            <div className="content-wrapper-context full">
-              <div className="content-text full">
-                <div className="text-center">
-                  <p className="soft-text">
-                    {msg('vc.youAreModerating')}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div className="p-4">
+          <div className="oa-notice">{msg('vc.youAreModerating')}</div>
         </div>
       );
     }
@@ -80,47 +69,28 @@ class VoiceQuickSettings extends React.Component {
       uuid = '00000000-0000-0000-0000-000000000000';
     }
 
-    let avatarStyling;
+    let avatarState = '';
     if (this.props.isSpeaking) {
-      avatarStyling = 'border-green-400 shadow-lg shadow-green-400/25';
+      avatarState = 'oa-live';
     } else if (this.props.voicechatMuted) {
-      avatarStyling = 'border-red-400 shadow-lg shadow-red-400/25';
-    } else {
-      avatarStyling = 'border-gray-600';
+      avatarState = 'oa-off';
     }
 
     return (
-      <div className="space-y-4">
-        {/* User Status */}
-        <div className="text-center space-y-3">
-          <div className="relative inline-block">
-            <img
-              alt="Your avatar"
-              className={`w-16 h-16 rounded-xl border-2 transition-all duration-200 ${avatarStyling}`}
-              src={`https://visage.surgeplay.com/face/512/${uuid}`}
-            />
-            {this.props.isSpeaking ? (
-              <div
-                className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-2 border-gray-900 flex items-center justify-center"
-              >
-                <Mic className="w-3 h-3 text-white" />
-              </div>
-            ) : null}
-            {this.props.voicechatMuted ? (
-              <div
-                className="absolute -bottom-1 -right-1 w-6 h-6 bg-red-500 rounded-full border-2 border-gray-900 flex items-center justify-center"
-              >
-                <MicOff className="w-3 h-3 text-white" />
-              </div>
-            ) : null}
-          </div>
-          <div className="text-sm text-gray-300 font-medium">
-            {msg('vc.myStatus')}
+      <div className="p-4 space-y-3">
+        <div className="flex items-center gap-3">
+          <img
+            alt="Your avatar"
+            className={`oa-avatar w-11 h-11 ${avatarState}`}
+            src={`https://visage.surgeplay.com/face/512/${uuid}`}
+          />
+          <div className="min-w-0">
+            <div className="oa-row-title truncate">{this.props.currentUser?.userName}</div>
+            <div className="oa-small">{msg('vc.myStatus')}</div>
           </div>
         </div>
 
-        {/* Control Buttons */}
-        <div className={`grid gap-3 ${!this.props.peersHidden ? 'grid-cols-3' : 'grid-cols-2'}`}>
+        <div className={`grid gap-2 ${!this.props.peersHidden ? 'grid-cols-3' : 'grid-cols-2'}`}>
           <VoicePageButton
             highlighted={this.props.voicechatMuted}
             highlightRed
@@ -150,62 +120,26 @@ class VoiceQuickSettings extends React.Component {
           ) : null}
         </div>
 
-        {/* Voice Volume Control */}
-        <div className="bg-black bg-opacity-20 backdrop-blur-sm rounded-xl p-4 border border-white border-opacity-5">
-          <div className="flex items-center space-x-3 mb-4">
-            <div
-              className="p-2 bg-blue-500 bg-opacity-20 rounded-lg border border-blue-500 border-opacity-30 flex-shrink-0"
-            >
-              <Volume2 className="border-blue-500, border-opacity-30" />
-            </div>
-            <div className="flex-1">
-              <div className="text-sm font-medium text-gray-200">Voice Volume</div>
-              <div className="text-xs text-gray-400">
-                {this.props.voicechatVolume}
-                %
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <div className="relative">
-              {/* Background track */}
-              <div className="w-full h-3 bg-gray-700 rounded-full overflow-hidden">
-                {/* Progress fill */}
-                <div
-                  className="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full transition-all duration-200 ease-out"
-                  style={{ width: `${Math.min((this.props.voicechatVolume / 120) * 100, 100)}%` }}
-                />
-              </div>
-
-              {/* Slider input */}
-              <input
-                onInput={this.onVolumeChange}
-                className="absolute inset-0 w-full h-3 opacity-0 cursor-pointer"
-                type="range"
-                min="0"
-                max="120"
-                step="1"
-                value={this.props.voicechatVolume}
-              />
-
-              {/* Custom thumb */}
-              <div
-                className="absolute top-1/2 w-5 h-5 bg-white rounded-full shadow-lg border-2 border-blue-500 transform -translate-y-1/2 transition-all duration-200 pointer-events-none"
-                style={{
-                  left: `calc(${Math.min((this.props.voicechatVolume / 120) * 100, 100)}% - 10px)`,
-                }}
-              />
-            </div>
-
-            {/* Labels */}
-            <div className="flex justify-between text-xs text-gray-400">
-              <span>0%</span>
-              <span>100%</span>
-              <span>120%</span>
-            </div>
-          </div>
-        </div>
+        <label className="block" htmlFor="voiceVolume">
+          <span className="oa-small flex justify-between">
+            <span>Voice volume</span>
+            <span>
+              {this.props.voicechatVolume}
+              %
+            </span>
+          </span>
+          <input
+            id="voiceVolume"
+            onInput={this.onVolumeChange}
+            className="oa-range"
+            style={{ '--pct': `${Math.min((this.props.voicechatVolume / 120) * 100, 100)}%` }}
+            type="range"
+            min="0"
+            max="120"
+            step="1"
+            value={this.props.voicechatVolume}
+          />
+        </label>
 
         {(this.props.voicePiPEnabled && !this.props.peersHidden)
           ? <DocumentPictureInPicture><VoiceChatPiP /></DocumentPictureInPicture> : null}

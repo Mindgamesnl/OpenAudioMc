@@ -42,18 +42,17 @@ class BedrockTokenHandleContent extends React.Component {
     const { copied } = this.state;
 
     return (
-      <div className="flex flex-col items-center justify-center w-full max-w-2xl mx-auto text-center">
-        <div className="w-full rounded-lg overflow-hidden bg-black bg-opacity-50 backdrop-blur-sm">
-          {/* Header */}
-          <div className="py-6">
-            <h2 className="text-white text-3xl font-medium">Connection Code</h2>
-            <p className="text-gray-300 mt-2">
-              Copy or remember the code below and enter it in your game
-            </p>
-          </div>
+      <div className="flex flex-col gap-5 max-w-[520px]">
+        <div>
+          <h1 className="oa-pix text-3xl">Bedrock Edition</h1>
+          <p className="oa-muted mt-2">Enter this code in the game. You&apos;ll connect as soon as you do.</p>
+        </div>
 
-          {/* Main content */}
-          <div className="px-4 pb-6">
+        <div className="oa-panel">
+          <div className="oa-strip">
+            <h2 className="oa-pix">Step 2 of 2: your code</h2>
+          </div>
+          <div className="p-4">
             <LoginCode
               onAccept={this.handleCode}
               onCopy={this.copyCommand}
@@ -68,7 +67,7 @@ class BedrockTokenHandleContent extends React.Component {
 
 export function BedrockTokenHandle() {
   return (
-    <BaseSegmentedPage showVersion>
+    <BaseSegmentedPage showVersion welcome>
       <BedrockTokenHandleContent />
     </BaseSegmentedPage>
   );

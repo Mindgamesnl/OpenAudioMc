@@ -1,0 +1,857 @@
+/* OpenAudioMc UI kit. Layout: one card with a diagonal cut into the server image.
+   Parts: square corners, 2px ink outlines, stepped buttons. No blur, shadow or glow. */
+:root {
+    --oa-ink: #1e1e1f;
+    --oa-ground: #1e1e1f;
+    --oa-paper: #313233;
+    --oa-panel: #2b2c2e;
+    --oa-strip: #3d3e40;
+    --oa-btn: #48494a;
+    --oa-step: #2b2c2e;
+    --oa-off: #6b6c70;
+    --oa-text: #e6e6e9;
+    --oa-muted: #b1b2b5;
+    --oa-danger: #c0392b;
+    /* The shell overwrites these two with the server's accent */
+    --oa-accent: #e0923f;
+    --oa-on-accent: #0a0a0b;
+    --oa-cut: 110px;
+}
+
+.oa-pix {
+    font-family: minecraft, var(--body-font);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+    color: #fff;
+}
+
+/* Shell: the server image fills the window, dimmed, under a faint block pattern.
+   The card's right side shows the same image undimmed, so it reads as a cutout. */
+.oa-shell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    padding: 32px clamp(24px, 5vw, 96px);
+    overflow: hidden;
+    background-color: var(--oa-ink);
+    background-image:
+        conic-gradient(rgba(255, 255, 255, 0.035) 25%, transparent 0 50%, rgba(255, 255, 255, 0.035) 0 75%, transparent 0),
+        linear-gradient(rgba(17, 18, 21, 0.8), rgba(17, 18, 21, 0.8)),
+        var(--oa-image);
+    background-size: 48px 48px, cover, cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: var(--oa-text);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.45;
+}
+
+.oa-card {
+    --oa-page-w: clamp(540px, 64%, 800px);
+    position: relative;
+    display: flex;
+    flex: 0 1 1080px;
+    min-width: 0;
+    min-height: min(440px, 100%);
+    max-height: 100%;
+    border: 2px solid var(--oa-ink);
+    overflow: hidden;
+    background: var(--oa-ink);
+}
+
+.oa-card-image {
+    position: absolute;
+    inset: 0 0 0 calc(var(--oa-page-w) - 270px);
+    background-color: var(--oa-ink);
+    background-image: var(--oa-image);
+    background-size: cover;
+    background-position: center;
+    /* Fixed, so it lines up with the dimmed copy behind the card */
+    background-attachment: fixed;
+}
+
+/* A page with a side tile needs the room */
+.oa-card-side {
+    flex-basis: 1240px;
+}
+
+/* The whole card is the page: no image side, no cut */
+.oa-card-wide {
+    --oa-page-w: 100%;
+    --oa-cut: 0px;
+    flex-basis: 1240px;
+}
+
+.oa-card-wide .oa-aside,
+.oa-card-wide .oa-card-image,
+.oa-card-wide .oa-card-edge {
+    display: none;
+}
+
+.oa-card-wide .oa-tabs,
+.oa-card-wide .oa-content,
+.oa-card-wide .oa-foot {
+    padding-right: 40px;
+}
+
+/* Sits 3px wider than the page, so the diagonal gets the same outline as every other edge */
+.oa-card-edge {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: calc(var(--oa-page-w) + 3px);
+    background: var(--oa-ink);
+}
+
+.oa-card-edge,
+.oa-page {
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--oa-cut)) 100%, 0 100%);
+}
+
+.oa-page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: var(--oa-page-w);
+    min-height: 0;
+    background: var(--oa-paper);
+}
+
+.oa-tabs {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 56px;
+    padding: 0 150px 0 40px;
+    background: var(--oa-strip);
+    border-bottom: 2px solid var(--oa-ink);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.08);
+}
+
+.oa-tablist {
+    display: flex;
+    flex-shrink: 0;
+    padding-left: 2px;
+}
+
+.oa-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 40px;
+    margin-left: -2px;
+    padding: 0 16px 4px;
+    background: var(--oa-btn);
+    border: 2px solid var(--oa-ink);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: inset 0 -4px 0 var(--oa-step), inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+}
+
+/* Icons are for the phone tab bar */
+.oa-tab svg {
+    display: none;
+    width: 18px;
+    height: 18px;
+}
+
+.oa-tab:hover {
+    filter: brightness(1.1);
+}
+
+.oa-tab[aria-selected="true"] {
+    background: #d0d1d4;
+    color: #1e1e1f;
+    box-shadow: inset 0 -4px 0 var(--oa-accent);
+}
+
+.oa-tab small {
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.oa-chip {
+    min-width: 0;
+    max-width: 100%;
+    padding: 4px 12px 5px;
+    overflow: hidden;
+    background: var(--oa-ink);
+    font-size: 17px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The right padding keeps content clear of the diagonal */
+.oa-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 28px 150px 28px 40px;
+}
+
+/* Pages without tabs are short: centre them in the card */
+.oa-centered > :first-child {
+    margin-top: auto;
+}
+
+.oa-centered > :last-child {
+    margin-bottom: auto;
+}
+
+.oa-centered {
+    display: flex;
+    flex-direction: column;
+}
+
+.oa-foot {
+    display: flex;
+    flex-shrink: 0;
+    gap: 20px;
+    padding: 10px 150px 14px 40px;
+    font-size: 12px;
+    color: var(--oa-muted);
+}
+
+.oa-foot a:hover {
+    color: #fff;
+}
+
+.oa-aside {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    min-width: 0;
+    min-height: 0;
+    padding: 28px 24px;
+}
+
+/* A tile with two tilted layers behind it: the accent and ink */
+.oa-tile {
+    position: relative;
+    display: flex;
+    flex-shrink: 1;
+    min-height: 0;
+    max-height: 100%;
+}
+
+.oa-tile::before,
+.oa-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+}
+
+.oa-tile::before {
+    background: var(--oa-accent);
+    border: 2px solid var(--oa-ink);
+    transform: rotate(-5deg);
+}
+
+.oa-tile::after {
+    background: var(--oa-ink);
+    transform: rotate(3deg);
+}
+
+.oa-tile > * {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    border: 2px solid var(--oa-ink);
+}
+
+.oa-tile-logo {
+    width: 150px;
+    height: 150px;
+    padding: 24px;
+    background: #d0d1d4;
+    box-shadow: inset 0 -7px 0 #8c8d90, inset 0 0 0 2px rgba(255, 255, 255, 0.6);
+}
+
+.oa-tile-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* The stock logo is white */
+.oa-tile-logo img[src="assets/logo.png"] {
+    filter: invert(1);
+}
+
+.oa-tile-side {
+    width: 300px;
+    overflow-y: auto;
+    background: var(--oa-paper);
+    font-size: 14px;
+}
+
+/* The tile is narrow: rows drop their help text and get tighter */
+.oa-tile-side .oa-row {
+    min-height: 46px;
+    padding: 8px 16px;
+}
+
+.oa-tile-side .oa-row .oa-small,
+.oa-tile-side .oa-fold > summary {
+    display: none;
+}
+
+.oa-tile-side .oa-strip > :first-child {
+    font-size: 18px;
+}
+
+/* Page headings */
+.oa-hero {
+    font-size: clamp(34px, 4.4vw, 56px);
+    overflow-wrap: anywhere;
+}
+
+.oa-hero-name {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 12px 8px;
+    background: var(--oa-accent);
+    border: 2px solid var(--oa-ink);
+    color: var(--oa-on-accent);
+    box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.22);
+}
+
+/* A heading on the image: smaller, centred, with the first line on ink so any image works */
+.oa-aside .oa-hero {
+    max-width: 100%;
+    font-size: clamp(22px, 2.4vw, 30px);
+    text-align: center;
+}
+
+.oa-aside .oa-hero-lead {
+    display: inline-block;
+    padding: 4px 12px 5px;
+    background: var(--oa-ink);
+}
+
+.oa-aside .oa-hero-name {
+    margin-top: 0;
+    padding: 4px 14px 9px;
+}
+
+.oa-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--oa-muted);
+}
+
+.oa-head > :first-child {
+    font-size: 24px;
+}
+
+@media (max-width: 959px) {
+    .oa-shell {
+        display: block;
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 0;
+        overflow: visible;
+    }
+
+    .oa-card {
+        --oa-page-w: 100%;
+        flex: none;
+        flex-direction: column;
+        min-height: 100vh;
+        min-height: 100dvh;
+        max-height: none;
+        border: 0;
+        overflow: visible;
+        background: var(--oa-paper);
+    }
+
+    .oa-shell,
+    .oa-card-image {
+        background-attachment: scroll;
+    }
+
+    .oa-shell {
+        background-image: none;
+    }
+
+    .oa-card-image {
+        inset: 0 0 auto 0;
+        height: 190px;
+    }
+
+    .oa-card-edge {
+        top: 127px;
+        bottom: auto;
+        width: 100%;
+        height: 60px;
+    }
+
+    .oa-card-edge,
+    .oa-page {
+        clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .oa-aside {
+        flex: none;
+        flex-direction: row;
+        order: -1;
+        /* Flex order also moves paint order, so lift it back over the image */
+        z-index: 1;
+        gap: 18px;
+        height: 130px;
+        padding: 0 16px;
+    }
+
+    .oa-tile-logo {
+        width: 64px;
+        height: 64px;
+        padding: 10px;
+        box-shadow: inset 0 -4px 0 #8c8d90, inset 0 0 0 2px rgba(255, 255, 255, 0.6);
+    }
+
+    .oa-page {
+        flex: 1 0 auto;
+        padding-top: 26px;
+    }
+
+    .oa-content {
+        flex: 1 0 auto;
+        overflow: visible;
+        padding: 20px 16px;
+    }
+
+    .oa-centered > :first-child {
+        margin-top: 0;
+    }
+
+    .oa-foot {
+        order: 2;
+        padding: 8px 16px 12px;
+    }
+
+    /* Tabs sit under your thumb on a phone */
+    .oa-tabs {
+        position: sticky;
+        bottom: 0;
+        z-index: 20;
+        order: 3;
+        min-height: 0;
+        padding: 0;
+        border-top: 2px solid var(--oa-ink);
+        border-bottom: 0;
+        box-shadow: none;
+    }
+
+    .oa-tablist {
+        flex: 1 1 0;
+        padding: 0;
+    }
+
+    .oa-tab svg {
+        display: block;
+    }
+
+    .oa-tab {
+        flex: 1 1 0;
+        flex-direction: column;
+        gap: 2px;
+        height: 58px;
+        margin: 0;
+        padding: 0 4px 4px;
+        border-width: 0 0 0 2px;
+        font-size: 13px;
+    }
+
+    .oa-tab:first-child {
+        border-left: 0;
+    }
+
+    .oa-tab[aria-selected="true"] {
+        box-shadow: inset 0 4px 0 var(--oa-accent);
+    }
+
+    .oa-tab small {
+        display: none;
+    }
+}
+
+/* Surfaces */
+.oa-panel {
+    background: var(--oa-panel);
+    border: 2px solid var(--oa-ink);
+}
+
+.oa-well {
+    background: var(--oa-ground);
+    border: 2px solid var(--oa-ink);
+}
+
+.oa-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 16px;
+    background: var(--oa-strip);
+    border-bottom: 2px solid var(--oa-ink);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.08);
+    font-size: 13px;
+    color: #fff;
+}
+
+.oa-strip > :first-child {
+    font-size: 20px;
+}
+
+/* A lower strip for dense pages */
+.oa-strip-s {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 12px;
+}
+
+.oa-strip-s > :first-child {
+    font-size: 15px;
+}
+
+.oa-kbd {
+    padding: 1px 6px 2px;
+    background: var(--oa-btn);
+    border: 2px solid var(--oa-ink);
+    box-shadow: inset 0 -2px 0 var(--oa-step);
+    color: #fff;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.oa-muted {
+    color: var(--oa-muted);
+}
+
+.oa-small {
+    font-size: 12px;
+    color: var(--oa-muted);
+}
+
+.oa-status {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background: var(--oa-accent);
+    border: 2px solid var(--oa-ink);
+}
+
+/* Buttons: the darker lower edge is the "step" */
+.oa-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px 4px;
+    background: var(--oa-btn);
+    border: 2px solid var(--oa-ink);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: inset 0 -4px 0 var(--oa-step), inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+}
+
+.oa-btn:hover:not(:disabled) {
+    filter: brightness(1.1);
+}
+
+.oa-btn:active:not(:disabled) {
+    padding-bottom: 0;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.1);
+}
+
+.oa-btn:focus-visible,
+.oa-tab:focus-visible,
+.oa-range:focus-visible,
+.oa-toggle:focus-visible,
+.oa-field:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.oa-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.oa-btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.oa-btn-small {
+    min-height: 36px;
+    padding: 0 14px 4px;
+    white-space: nowrap;
+}
+
+.oa-btn-primary {
+    background: var(--oa-accent);
+    color: var(--oa-on-accent);
+    box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.22);
+}
+
+.oa-btn-light {
+    background: #d0d1d4;
+    color: #111214;
+    box-shadow: inset 0 -4px 0 #8f9094, inset 0 0 0 2px rgba(255, 255, 255, 0.6);
+}
+
+.oa-btn-danger {
+    background: var(--oa-danger);
+    box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.18);
+}
+
+/* Fields */
+.oa-field {
+    width: 100%;
+    height: 44px;
+    padding: 0 10px;
+    background: var(--oa-ground);
+    border: 2px solid var(--oa-ink);
+    border-radius: 0;
+    color: #fff;
+}
+
+input[type="range"].oa-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+input[type="range"].oa-range::-webkit-slider-runnable-track {
+    height: 10px;
+    border: 2px solid var(--oa-ink);
+    background: linear-gradient(to right, var(--oa-accent) var(--pct, 50%), var(--oa-off) var(--pct, 50%));
+}
+
+input[type="range"].oa-range::-moz-range-track {
+    height: 6px;
+    border: 2px solid var(--oa-ink);
+    background: linear-gradient(to right, var(--oa-accent) var(--pct, 50%), var(--oa-off) var(--pct, 50%));
+}
+
+input[type="range"].oa-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 24px;
+    margin-top: -9px;
+    background: #d0d1d4;
+    border: 2px solid var(--oa-ink);
+    border-radius: 0;
+    box-shadow: inset 0 -4px 0 #8f9094;
+}
+
+input[type="range"].oa-range::-moz-range-thumb {
+    width: 10px;
+    height: 20px;
+    background: #d0d1d4;
+    border: 2px solid var(--oa-ink);
+    border-radius: 0;
+    box-shadow: inset 0 -4px 0 #8f9094;
+}
+
+/* A checkbox drawn as a switch */
+.oa-toggle {
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 52px;
+    height: 28px;
+    margin: 0;
+    background: var(--oa-off);
+    border: 2px solid var(--oa-ink);
+    cursor: pointer;
+}
+
+.oa-toggle::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    background: #d0d1d4;
+    border-right: 2px solid var(--oa-ink);
+    box-shadow: inset 0 -4px 0 #8f9094;
+}
+
+.oa-toggle:checked {
+    background: var(--oa-accent);
+}
+
+.oa-toggle:checked::before {
+    left: auto;
+    right: 0;
+    border-right: 0;
+    border-left: 2px solid var(--oa-ink);
+}
+
+/* One setting per row: label and help on the left, control on the right */
+.oa-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+    padding: 10px 16px;
+    border-bottom: 2px solid var(--oa-ink);
+}
+
+.oa-row:last-child {
+    border-bottom: 0;
+}
+
+.oa-row-title {
+    color: #fff;
+    font-weight: 700;
+}
+
+.oa-avatar {
+    flex-shrink: 0;
+    background: var(--oa-ground);
+    border: 2px solid var(--oa-ink);
+    image-rendering: pixelated;
+}
+
+.oa-avatar.oa-live {
+    border-color: var(--oa-accent);
+}
+
+.oa-avatar.oa-off {
+    border-color: var(--oa-danger);
+}
+
+.oa-notice {
+    padding: 10px 12px;
+    background: var(--oa-ground);
+    border: 2px solid var(--oa-ink);
+    border-left: 6px solid var(--oa-danger);
+    color: var(--oa-text);
+    font-size: 13px;
+}
+
+.oa-peer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    border-bottom: 2px solid var(--oa-ink);
+}
+
+.oa-peer svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--oa-muted);
+}
+
+.oa-peer-mute {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+}
+
+.oa-peer-mute:hover svg {
+    color: #fff;
+}
+
+@media (pointer: coarse) {
+    .oa-peer-mute {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+.oa-fold > summary {
+    border-top: 2px solid var(--oa-ink);
+    cursor: pointer;
+    list-style: none;
+}
+
+.oa-fold > summary::-webkit-details-marker {
+    display: none;
+}
+
+.oa-fold > summary::after {
+    content: "+";
+    font-size: 20px;
+}
+
+.oa-fold[open] > summary::after {
+    content: "-";
+}
+
+.oa-fold:not([open]) > summary {
+    border-bottom: 0;
+}
+
+.oa-tile-side .oa-fold {
+    border-top: 2px solid var(--oa-ink);
+}
+
+.oa-tile-side .oa-notice {
+    padding: 8px 10px;
+    font-size: 12px;
+}
+
+/* The main volume slider */
+input[type="range"].oa-range-big {
+    height: 44px;
+}
+
+input[type="range"].oa-range-big::-webkit-slider-runnable-track {
+    height: 20px;
+}
+
+input[type="range"].oa-range-big::-moz-range-track {
+    height: 16px;
+}
+
+input[type="range"].oa-range-big::-webkit-slider-thumb {
+    width: 22px;
+    height: 44px;
+    margin-top: -14px;
+    box-shadow: inset 0 -6px 0 #8f9094;
+}
+
+input[type="range"].oa-range-big::-moz-range-thumb {
+    width: 18px;
+    height: 40px;
+    box-shadow: inset 0 -6px 0 #8f9094;
+}

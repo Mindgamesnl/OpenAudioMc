@@ -17,7 +17,6 @@ import React, { useState } from 'react';
 export function RangeSetting({
   title,
   description,
-  icon,
   min,
   max,
   step,
@@ -61,53 +60,14 @@ export function RangeSetting({
     return currentValue.toFixed(1);
   };
 
-  // Create tick marks for labels
-  const renderTicks = () => {
-    if (valueLabels.length === 0) return null;
-
-    return (
-      <div className="relative w-full h-6 mt-1">
-        {valueLabels.map(({ value: tickValue, label }) => {
-          const position = ((tickValue - min) / (max - min)) * 100;
-          return (
-            <div
-              key={tickValue}
-              className="absolute transform -translate-x-1/2 flex flex-col items-center"
-              style={{ left: `${position}%` }}
-            >
-              <div className="h-2 w-1 bg-gray-400" />
-              <span className="text-xs text-gray-400 mt-1">{label}</span>
-            </div>
-          );
-        })}
-      </div>
-    );
-  };
-
   return (
-    <div className="relative">
-      <div className="flex items-center mb-4">
-        {icon ? (
-          <div
-            className="w-10 h-10 mr-4 text-blue-500"
-            dangerouslySetInnerHTML={{ __html: icon }}
-          />
-        ) : null}
-        <div>
-          <h3 className="text-lg font-medium text-white mb-1">{title}</h3>
-          <p className="text-sm text-gray-400">{description}</p>
-        </div>
-      </div>
-
-      <div className="mb-2 flex justify-between items-center">
-        <span className="text-sm text-white font-medium">{min.toFixed(1)}</span>
-        <span className="text-sm text-white font-medium bg-blue-500 px-2 py-1 rounded-full">
-          {getDisplayLabel()}
-        </span>
-        <span className="text-sm text-white font-medium">{max.toFixed(1)}</span>
-      </div>
-
-      <div className="relative">
+    <div className="oa-row">
+      <span>
+        <span className="oa-row-title block">{title}</span>
+        <span className="oa-small">{description}</span>
+      </span>
+      <span style={{ width: 180, flexShrink: 0 }}>
+        <span className="oa-small block text-right">{getDisplayLabel()}</span>
         <input
           type="range"
           min={min}
@@ -115,14 +75,11 @@ export function RangeSetting({
           step={step}
           value={currentValue}
           onChange={handleChange}
-          className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
-          style={{
-            background: `linear-gradient(to right, #3B82F6 0%, #3B82F6 ${percentage}%, rgba(255, 255, 255, 0.1) ${percentage}%, rgba(255, 255, 255, 0.1) 100%)`,
-          }}
+          aria-label={title}
+          className="oa-range"
+          style={{ '--pct': `${percentage}%` }}
         />
-      </div>
-
-      {renderTicks()}
+      </span>
     </div>
   );
 }

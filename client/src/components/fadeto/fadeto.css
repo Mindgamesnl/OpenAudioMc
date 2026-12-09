@@ -4,7 +4,7 @@
     align-items: center;
     height: 100%;
     width: 100vw;
-    background-color: #211f1f;
+    background-color: #07020D;
     position: fixed;
     z-index: 9999;
     top: 0;
@@ -16,7 +16,7 @@
     height: 100px;
     border-radius: 50%;
     border: 3px solid transparent;
-    border-top-color: #3498db;
+    border-top-color: var(--accent-color, #6366f1);
     animation: spin 1s linear infinite;
 }
 

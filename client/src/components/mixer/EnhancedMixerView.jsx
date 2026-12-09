@@ -29,18 +29,8 @@ export default class EnhancedMixerView extends React.Component {
   render() {
     if (!this.state.engineChannels || this.state.engineChannels.length === 0) {
       return (
-        <div className="text-center py-8">
-          <div className="inline-flex items-center px-4 py-2 bg-gray-500 bg-opacity-20 rounded-lg">
-            <svg className="w-5 h-5 text-gray-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2M4 13h2m13-8l-2-2m0 0l-2 2m2-2v6m-8 1l2 2 2-2"
-              />
-            </svg>
-            <span className="text-gray-300 font-medium">No Active Engine Channels</span>
-          </div>
+        <div className="oa-panel">
+          <p className="oa-small p-3">No active engine channels</p>
         </div>
       );
     }
@@ -48,50 +38,45 @@ export default class EnhancedMixerView extends React.Component {
       <div className="space-y-3">
         {/* Medialib Engine Channels */}
         {this.state.engineChannels && this.state.engineChannels.length > 0 ? (
-          <div className="bg-black bg-opacity-30 rounded-xl p-4 border border-purple-600 border-opacity-30">
-            <div className="flex items-center space-x-2 mb-3">
-              <div className="w-3 h-3 bg-purple-400 rounded-full" />
-              <h3 className="text-white font-semibold text-lg">Engine Channels</h3>
-              <span className="text-xs text-purple-300 ml-2">
-                (
-                {this.state.engineChannels.length}
-                )
-              </span>
+          <div className="oa-panel">
+            <div className="oa-strip oa-strip-s">
+              <h3 className="oa-pix">Engine channels</h3>
+              <span>{this.state.engineChannels.length}</span>
             </div>
-            <div className="grid gap-3">
+            <div className="grid gap-3 p-3">
               {this.state.engineChannels.map((ch, idx) => {
                 const tracks = Array.from(ch.tracks.values());
                 const tags = ch.tagSet ? Array.from(ch.tagSet.values ? ch.tagSet.values() : ch.tagSet) : [];
                 return (
-                  <div key={idx} className="bg-black bg-opacity-50 rounded-lg p-3">
+                  <div key={idx} className="oa-well p-3">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center space-x-2">
-                        <div className={`w-2 h-2 rounded-full ${ch._isDestroying ? 'bg-red-400' : 'bg-green-400'}`} />
+                        <div className={`w-2.5 h-2.5 ${ch._isDestroying ? 'bg-red-400' : 'bg-green-400'}`} />
                         <div className="text-white font-medium">{ch.id}</div>
                         {tags && tags.length > 0 ? (
                           <div className="flex flex-wrap gap-1">
                             {tags.map((t) => (
-                              <span key={`${ch.id}-tag-${t}`} className="px-1.5 py-0.5 text-[10px] rounded bg-purple-500 bg-opacity-20 text-purple-200 border border-purple-500 border-opacity-30">
+                              <span key={`${ch.id}-tag-${t}`} className="oa-kbd">
                                 {t}
                               </span>
                             ))}
                           </div>
                         ) : null}
                       </div>
-                      <div className="flex items-center gap-3 text-xs text-gray-300">
+                      <div className="flex items-center gap-3 text-xs oa-muted">
                         <span>
                           Tracks:
                           {' '}
-                          <span className="font-mono text-blue-300">{tracks.length}</span>
+                          <span className="font-mono text-white">{tracks.length}</span>
                         </span>
                         <span>
                           Ch Vol:
                           {' '}
-                          <span className="font-mono text-cyan-300">
+                          <span className="font-mono text-white">
                             {Math.round(ch.baseVolumePct ?? 0)}
                             %
                           </span>
-                          <span className="font-mono text-amber-300 ml-1">
+                          <span className="font-mono text-white ml-1">
                             →
                             {Math.round(ch.currentVolumePct ?? 0)}
                             %
@@ -103,54 +88,54 @@ export default class EnhancedMixerView extends React.Component {
                       </div>
                     </div>
                     {tracks.map((t, tIdx) => (
-                      <div key={tIdx} className="mt-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 text-xs text-gray-300">
+                      <div key={tIdx} className="mt-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 text-xs oa-muted">
                         <div className="space-y-1">
                           <div>
-                            <span className="text-gray-400">Track:</span>
+                            <span className="oa-muted">Track:</span>
                             {' '}
-                            <span className="font-mono text-blue-300">{t.id}</span>
+                            <span className="font-mono text-white">{t.id}</span>
                           </div>
                           <div>
-                            <span className="text-gray-400">State:</span>
+                            <span className="oa-muted">State:</span>
                             {' '}
-                            <span className={`font-mono ${t.state === 'playing' ? 'text-green-300' : t.state === 'destroyed' ? 'text-gray-400' : 'text-yellow-300'}`}>{t.state}</span>
+                            <span className={`font-mono ${t.state === 'playing' ? 'text-green-300' : t.state === 'destroyed' ? 'oa-muted' : 'text-yellow-300'}`}>{t.state}</span>
                           </div>
                           <div>
-                            <span className="text-gray-400">Epoch:</span>
+                            <span className="oa-muted">Epoch:</span>
                             {' '}
-                            <span className="font-mono text-purple-300">{t.epoch ?? 0}</span>
+                            <span className="font-mono text-white">{t.epoch ?? 0}</span>
                           </div>
                         </div>
 
                         <div className="space-y-1">
                           <div>
-                            <span className="text-gray-400">Vol:</span>
+                            <span className="oa-muted">Vol:</span>
                             {' '}
-                            <span className="font-mono text-cyan-300">
+                            <span className="font-mono text-white">
                               {Math.round((t.volume || 0) * 100)}
                               %
                             </span>
                           </div>
                           <div>
-                            <span className="text-gray-400">Speed:</span>
+                            <span className="oa-muted">Speed:</span>
                             {' '}
-                            <span className="font-mono text-purple-300">
+                            <span className="font-mono text-white">
                               {t.speedPct || 100}
                               %
                             </span>
                           </div>
                           <div>
-                            <span className="text-gray-400">Loop:</span>
+                            <span className="oa-muted">Loop:</span>
                             {' '}
-                            <span className={`font-mono ${t.loop ? 'text-green-300' : 'text-gray-300'}`}>{t.loop ? 'YES' : 'NO'}</span>
+                            <span className={`font-mono ${t.loop ? 'text-green-300' : 'oa-muted'}`}>{t.loop ? 'YES' : 'NO'}</span>
                           </div>
                         </div>
 
                         {t.audio ? (
                           <div className="space-y-1">
                             <div className="flex justify-between">
-                              <span className="text-gray-400">Pos:</span>
-                              <span className="font-mono text-blue-300">
+                              <span className="oa-muted">Pos:</span>
+                              <span className="font-mono text-white">
                                 {Number.isFinite(t.audio.currentTime) ? t.audio.currentTime.toFixed(2) : '0.00'}
                                 {' '}
                                 /
@@ -159,19 +144,19 @@ export default class EnhancedMixerView extends React.Component {
                               </span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-gray-400">Ready:</span>
-                              <span className="font-mono text-cyan-300">{t.audio.readyState}</span>
+                              <span className="oa-muted">Ready:</span>
+                              <span className="font-mono text-white">{t.audio.readyState}</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-gray-400">Network:</span>
-                              <span className="font-mono text-cyan-300">{t.audio.networkState}</span>
+                              <span className="oa-muted">Network:</span>
+                              <span className="font-mono text-white">{t.audio.networkState}</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-gray-400">Buffered Ranges:</span>
-                              <span className="font-mono text-cyan-300">{t.audio.buffered?.length || 0}</span>
+                              <span className="oa-muted">Buffered Ranges:</span>
+                              <span className="font-mono text-white">{t.audio.buffered?.length || 0}</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-gray-400">Muted:</span>
+                              <span className="oa-muted">Muted:</span>
                               <span className={`font-mono ${t.audio.muted ? 'text-red-300' : 'text-green-300'}`}>{t.audio.muted ? 'YES' : 'NO'}</span>
                             </div>
                           </div>
