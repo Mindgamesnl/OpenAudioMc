@@ -22,7 +22,7 @@ snakeyaml = "2.6"
 sqlite = "3.53.2.1"
 lettuce = "6.8.2.RELEASE"
 gson = "2.14.0"
-nbt-api = "2.16.1"
+nbt-api = "2.16.2"
 storm = "1.2.9"
 wisp = "2.5.0"
 # Protocol-locked to the Socket.IO 2.x client in ./client, do not bump to 2.x

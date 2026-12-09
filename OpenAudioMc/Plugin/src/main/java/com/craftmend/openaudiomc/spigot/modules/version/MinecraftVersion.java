@@ -91,6 +91,7 @@ public enum MinecraftVersion {
     V_26_1("26.1"),
     V_26_2("26.2"),
     V_26_3("26.3"),
+    V_26_4("26.4"),
 
 
     NEW_UNKNOWN("unknown");
