@@ -325,7 +325,9 @@
 .oa-hero-name {
     display: inline-block;
     margin-top: 6px;
-    padding: 2px 12px 8px;
+    /* The pixel font draws capitals only and leaves the descender space empty: 0.1em above the
+       letters, 0.3em below. The padding evens that out above the 6px step, at any font size. */
+    padding: 0.22em calc(12px - 0.03em) calc(0.02em + 6px) 12px;
     background: var(--oa-accent);
     border: 2px solid var(--oa-ink);
     color: var(--oa-on-accent);
@@ -341,13 +343,13 @@
 
 .oa-aside .oa-hero-lead {
     display: inline-block;
-    padding: 4px 12px 5px;
+    padding: 0.27em calc(12px - 0.03em) 0.07em 12px;
     background: var(--oa-ink);
 }
 
 .oa-aside .oa-hero-name {
     margin-top: 0;
-    padding: 4px 14px 9px;
+    padding: 0.27em calc(14px - 0.03em) calc(0.07em + 6px) 14px;
 }
 
 .oa-head {
