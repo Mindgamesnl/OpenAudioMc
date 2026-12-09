@@ -106,6 +106,7 @@ include ':OpenAudioMc:Plugin'
 
 // Ported modules
 include ':OpenAudioMc:OA-PartiesModule'
-include ':OpenAudioMc:OA-SkywarsModule'
+// Off: the Skywars Reloaded maven host is down, so this module can't resolve its dependency
+// include ':OpenAudioMc:OA-SkywarsModule'
 include ':OpenAudioMc:OA-VistasClient'
 include ':OpenAudioMc:OA-VistasServer'
