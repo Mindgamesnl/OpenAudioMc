@@ -250,8 +250,12 @@ public class DefaultNetworkingService extends NetworkingService {
 
             // are we in stand alone mode? then kick this client
             if (OpenAudioMc.getInstance().getPlatform() == Platform.SPIGOT) {
-                if (OpenAudioMcSpigot.getInstance().getProxyModule().getMode() == OAClientMode.STAND_ALONE)
+                if (OpenAudioMcSpigot.getInstance().getProxyModule().getMode() == OAClientMode.STAND_ALONE) {
                     client.kick(removeCallback);
+                } else {
+                    // the proxy owns the web client, so only forget the local connection
+                    removeCallback.run();
+                }
             } else {
                 client.kick(removeCallback);
             }
