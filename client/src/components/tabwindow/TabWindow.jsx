@@ -2,11 +2,18 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { showTextModal } from '../modal/InputModal';
-import { setGlobalState } from '../../state/store';
+import { getGlobalState, setGlobalState } from '../../state/store';
 import ServerConnectionWarning from '../connectionwarning/ServerConnectionWarning';
 import TicketShell from '../layout/TicketShell';
 import { reportVital } from '../../client/util/vitalreporter';
 import { VERSION } from '../../build';
+
+// Five taps on the version number show or hide the debug tab, for devices without a keyboard
+let versionTaps = 0;
+const tapVersion = () => {
+  versionTaps += 1;
+  if (versionTaps % 5 === 0) setGlobalState({ debug: !getGlobalState().debug });
+};
 
 export const setTab = (tab) => {
   setGlobalState({
@@ -81,7 +88,8 @@ class TabWindow extends Component {
           <div className="oa-foot">
             {/* The license check looks for this element. Keep the id, link and text as they are. */}
             <a id="notice" href="https://openaudiomc.net/">&copy; OpenAudioMc 2016-2026. All Rights Reserved.</a>
-            <span className="font-mono">
+            {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
+            <span className="font-mono" onClick={tapVersion}>
               Version
               {' '}
               {VERSION.revision}

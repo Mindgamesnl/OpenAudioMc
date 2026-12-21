@@ -295,6 +295,7 @@ class OpenAudioAppContainer extends React.Component {
   }
 
   bootApp() {
+    debugLog(`boot, ${window.navigator.userAgent}`);
     WorldModule.initPlayer();
     MediaManager.postBoot();
     SocketManager.connectToServer(getGlobalState().relay.endpoint);

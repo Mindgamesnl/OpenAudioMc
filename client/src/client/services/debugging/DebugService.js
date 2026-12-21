@@ -1,12 +1,13 @@
 const MAX_DEBUG_VALUES = 60 * 5;
 const debugValues = {};
+const MAX_LOG_LINES = 300;
 const debugLogLines = [];
 
 export function debugLog(message, ...args) {
   // combine the message and the args
-  message = `${message} ${args.join(' ')}`;
+  message = `${new Date().toISOString().slice(11, 23)} ${message} ${args.join(' ')}`;
 
-  if (debugLogLines.length > 10) {
+  if (debugLogLines.length >= MAX_LOG_LINES) {
     // remove the first one
     debugLogLines.shift();
   }

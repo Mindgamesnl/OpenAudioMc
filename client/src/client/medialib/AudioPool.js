@@ -1,3 +1,5 @@
+import { debugLog } from '../services/debugging/DebugService';
+
 // iOS only lets an audio element play outside a tap when it was created or loaded during a tap.
 // The pool holds elements made that way. An element keeps that permission when its src changes, so elements are reused.
 
@@ -12,11 +14,16 @@ const listeners = new WeakMap();
 
 // Call this from a click handler
 export function unlockAudioPool() {
+  const missing = POOL_SIZE - plain.length;
   while (plain.length < POOL_SIZE) {
     const audio = new Audio();
     audio.load();
     unlocked.add(audio);
     plain.push(audio);
+  }
+  if (missing > 0) {
+    const activation = navigator.userActivation ? navigator.userActivation.isActive : 'unknown';
+    debugLog(`[pool] unlocked ${missing} elements, user activation: ${activation}`);
   }
 }
 
@@ -29,6 +36,10 @@ export function takeAudio(cors = false) {
   } else {
     audio = plain.pop() || new Audio();
   }
+  let origin = 'new, not unlocked';
+  if (sources.has(audio)) origin = 'routed pool';
+  else if (unlocked.has(audio)) origin = 'pool';
+  debugLog(`[pool] take (${origin}), left: ${plain.length} plain, ${routed.length} routed`);
   listeners.set(audio, new AbortController());
   return audio;
 }
@@ -74,7 +85,8 @@ export function releaseAudio(audio) {
     audio.load();
   } catch (e) { /* ignore */
   }
-  if (!unlocked.has(audio)) return;
   const pool = node ? routed : plain;
-  if (pool.length < POOL_SIZE) pool.push(audio);
+  const keep = unlocked.has(audio) && pool.length < POOL_SIZE;
+  if (keep) pool.push(audio);
+  debugLog(`[pool] release (${keep ? 'kept' : 'dropped'}), left: ${plain.length} plain, ${routed.length} routed`);
 }
