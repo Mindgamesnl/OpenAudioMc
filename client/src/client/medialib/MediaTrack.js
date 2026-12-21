@@ -107,7 +107,7 @@ export class MediaTrack {
     if (this.state !== 'idle') return;
     this.state = 'loading';
     this.log(`load ${this.audio.src}`);
-    ['playing', 'pause', 'waiting', 'stalled', 'suspend', 'ended'].forEach((type) => {
+    ['playing', 'pause', 'seeking', 'waiting', 'stalled', 'suspend', 'ended'].forEach((type) => {
       this.audio.addEventListener(type, () => this.log(`event ${type}`), { signal: audioSignal(this.audio) });
     });
     const endGuard = (fn) => (...args) => {

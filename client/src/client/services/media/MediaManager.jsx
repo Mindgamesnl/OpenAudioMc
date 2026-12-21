@@ -62,20 +62,37 @@ export const MediaManager = new class IMediaManager {
 
   // What iOS and other systems show on the lock screen and in their media controls
   setupMediaSession() {
-    if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+    if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') {
+      debugLog('[media session] not supported');
+      return;
+    }
     const { serverDisplayName, logoImage } = getGlobalState().settings;
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: serverDisplayName || 'OpenAudioMc',
-      artist: 'OpenAudioMc',
-      artwork: logoImage ? [{ src: logoImage }] : [],
-    });
-    // The server decides what plays and where it is in the track, so the system controls must not seek or skip
-    ['seekto', 'seekbackward', 'seekforward', 'previoustrack', 'nexttrack'].forEach((action) => {
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: serverDisplayName || 'OpenAudioMc',
+        artist: 'OpenAudioMc',
+        artwork: logoImage ? [{ src: logoImage }] : [],
+      });
+    } catch (e) {
+      debugLog(`[media session] metadata failed, ${e.name}: ${e.message}`);
+    }
+    // The server decides what plays and where it is in the track, so the system controls must not pause, seek or skip
+    const set = [];
+    ['play', 'pause', 'stop', 'seekto', 'seekbackward', 'seekforward', 'previoustrack', 'nexttrack'].forEach((action) => {
       try {
-        navigator.mediaSession.setActionHandler(action, () => {});
+        navigator.mediaSession.setActionHandler(action, () => {
+          debugLog(`[media session] ignored ${action}`);
+          navigator.mediaSession.playbackState = 'playing';
+        });
+        set.push(action);
       } catch (e) { /* this browser doesn't know the action */
       }
     });
+    navigator.mediaSession.playbackState = 'playing';
+    if (!this.mediaSessionLogged) {
+      this.mediaSessionLogged = true;
+      debugLog(`[media session] title ${navigator.mediaSession.metadata && navigator.mediaSession.metadata.title}, handlers: ${set.join(' ')}`);
+    }
   }
 
   async postBoot() {
