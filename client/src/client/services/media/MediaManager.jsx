@@ -22,6 +22,8 @@ export const MediaManager = new class IMediaManager {
     });
 
     this.postBoot = this.postBoot.bind(this);
+    // Safari can drop the media session data when it's set before a sound plays, so set it again for every sound
+    MediaTrack.onPlayStarted = () => this.setupMediaSession();
     this.startVolumeMonitor();
   }
 
@@ -89,6 +91,12 @@ export const MediaManager = new class IMediaManager {
       }
     });
     navigator.mediaSession.playbackState = 'playing';
+    // An endless duration makes the system show a live stream, without a scrub bar
+    try {
+      navigator.mediaSession.setPositionState({ duration: Infinity, playbackRate: 1, position: 0 });
+    } catch (e) {
+      debugLog(`[media session] position state failed, ${e.name}: ${e.message}`);
+    }
     if (!this.mediaSessionLogged) {
       this.mediaSessionLogged = true;
       debugLog(`[media session] title ${navigator.mediaSession.metadata && navigator.mediaSession.metadata.title}, handlers: ${set.join(' ')}`);

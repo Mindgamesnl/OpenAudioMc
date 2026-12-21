@@ -31,11 +31,7 @@ export async function handleCreateMedia(data) {
   } finally {
     MEDIA_MUTEX.unlock();
   }
-  if (track) {
-    await track.play();
-    // Safari can drop the media session data when it's set before anything plays
-    MediaManager.setupMediaSession();
-  }
+  if (track) await track.play();
 }
 
 async function createMedia(data) {
