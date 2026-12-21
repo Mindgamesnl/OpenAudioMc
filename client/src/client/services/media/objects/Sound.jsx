@@ -8,6 +8,7 @@ import { debugLog } from '../../debugging/DebugService';
 import { AudioPreloader } from '../../preloading/AudioPreloader';
 import { isProxyRequired, proxifyUrl } from '../utils/corsutil';
 import { MediaTrack } from '../../../medialib/MediaTrack';
+import { audioSignal, elementSource } from '../../../medialib/AudioPool';
 
 export class Sound extends AudioSourceProcessor {
   constructor(opts = {}) {
@@ -96,9 +97,10 @@ export class Sound extends AudioSourceProcessor {
       } catch (_) { /* ignore */ }
     };
     try {
-      this.soundElement.addEventListener('loadedmetadata', onMeta);
-      this.soundElement.addEventListener('durationchange', onMeta);
-      this.soundElement.addEventListener('canplay', onMeta);
+      const opts = { signal: audioSignal(this.soundElement) };
+      this.soundElement.addEventListener('loadedmetadata', onMeta, opts);
+      this.soundElement.addEventListener('durationchange', onMeta, opts);
+      this.soundElement.addEventListener('canplay', onMeta, opts);
       // If metadata is already present, flush on next tick
       if ((Number.isFinite(this.soundElement.duration) && this.soundElement.duration > 0) || this.soundElement.readyState >= 1) {
         setTimeout(onMeta, 0);
@@ -423,14 +425,14 @@ export class Sound extends AudioSourceProcessor {
 
   addNode(player, node) {
     if (this.controller == null) {
-      this.controller = player.audioCtx.createMediaElementSource(this.soundElement);
+      this.controller = elementSource(player.audioCtx, this.soundElement);
     }
     this.controller.connect(node);
   }
 
   attachCustomRenderer(player, renderer) {
     if (this.controller == null) {
-      this.controller = player.audioCtx.createMediaElementSource(this.soundElement);
+      this.controller = elementSource(player.audioCtx, this.soundElement);
     }
     // Route element into spatial renderer and mute direct element output to avoid double audio
     renderer.connect(this.controller);

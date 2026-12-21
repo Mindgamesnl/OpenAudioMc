@@ -1,5 +1,6 @@
 import { debugLog, feedDebugValue } from '../../debugging/DebugService';
 import { DebugStatistic } from '../../debugging/DebugStatistic';
+import { audioSignal } from '../../../medialib/AudioPool';
 
 export function WatchMediaPerformance(soundElement) {
   // print stack
@@ -13,20 +14,21 @@ export class MediaPerformanceWatcher {
     this.finished = false;
 
     // Stop when we have enough data to start playing (optimized for speed)
+    const opts = { signal: audioSignal(soundElement) };
     this.soundElement.addEventListener('canplay', () => {
       this.stop();
-    });
+    }, opts);
 
     // Also stop on canplaythrough for complete loading
     this.soundElement.addEventListener('canplaythrough', () => {
       this.stop();
-    });
+    }, opts);
 
     // is it loading?
-    this.soundElement.addEventListener('loadstart', this.start.bind(this));
+    this.soundElement.addEventListener('loadstart', this.start.bind(this), opts);
 
     // register waiting
-    this.soundElement.addEventListener('waiting', this.handleDehydration.bind(this));
+    this.soundElement.addEventListener('waiting', this.handleDehydration.bind(this), opts);
 
     // is ready state already adequate?
     if (this.soundElement.readyState >= 3) { // HAVE_FUTURE_DATA or better

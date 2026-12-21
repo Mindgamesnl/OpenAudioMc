@@ -66,7 +66,7 @@ export class SpeakerPlayer {
     mlChannel.setTag('SPEAKER');
     mlChannel.setTag(this.id);
     const track = new MediaTrack({
-      id: `${this.id}::0`, source: this.source, audio: createdMedia.soundElement, loop: this.doLoop, startInstant: this.startInstant,
+      id: `${this.id}::0`, source: this.source, audio: createdMedia.soundElement, loop: this.doLoop, startInstant: this.startInstant, ownsAudio: false,
     });
     mlChannel.addTrack(track);
     if (!this.doLoop) {

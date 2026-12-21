@@ -1,4 +1,5 @@
 import { WatchMediaPerformance } from '../media/utils/MediaLoadStopwatch';
+import { audioSignal, releaseAudio, takeAudio } from '../../medialib/AudioPool';
 
 export class PreloadedMedia {
   constructor(source, namespace, keepCopy = false, corsRequired = false) {
@@ -7,7 +8,7 @@ export class PreloadedMedia {
     this.namespace = namespace;
     this.failed = false;
     this.failHandlers = [];
-    const soundElement = new Audio();
+    const soundElement = takeAudio(corsRequired);
 
     // catch errors
     soundElement.addEventListener('error', () => {
@@ -15,7 +16,7 @@ export class PreloadedMedia {
       this.failHandlers.forEach((handler) => {
         handler();
       });
-    });
+    }, { signal: audioSignal(soundElement) });
 
     WatchMediaPerformance(soundElement);
     soundElement.autoplay = false;
@@ -40,6 +41,6 @@ export class PreloadedMedia {
   }
 
   preDelete() {
-    // optionally do something before the media is deleted
+    releaseAudio(this.audio);
   }
 }

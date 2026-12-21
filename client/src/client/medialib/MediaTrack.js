@@ -1,4 +1,5 @@
 import { TimeService } from '../services/time/TimeService';
+import { audioSignal, releaseAudio, takeAudio } from './AudioPool';
 
 export class MediaTrack {
   constructor({
@@ -10,6 +11,7 @@ export class MediaTrack {
     speedPct = 100,
     muted = false,
     audio: providedAudio = null,
+    ownsAudio = true,
   }) {
     this.id = id;
     this.source = source;
@@ -19,7 +21,9 @@ export class MediaTrack {
     this.speedPct = speedPct || 100;
     this.muted = !!muted;
 
-    this.audio = providedAudio || new Audio();
+    // A track that shares its element with another holder must not release it
+    this.ownsAudio = ownsAudio;
+    this.audio = providedAudio || takeAudio();
     // Prefer eager metadata loading so we can compute duration/start offsets early
     if (!providedAudio) this.audio.preload = 'metadata';
     this.audio.autoplay = false;
@@ -148,10 +152,11 @@ export class MediaTrack {
         } catch (e) { /* ignore */
         }
       };
-      this.audio.addEventListener('loadedmetadata', onMeta);
-      this.audio.addEventListener('durationchange', onMeta);
+      const opts = { signal: audioSignal(this.audio) };
+      this.audio.addEventListener('loadedmetadata', onMeta, opts);
+      this.audio.addEventListener('durationchange', onMeta, opts);
       // Fallback in case some browsers only fire canplay
-      this.audio.addEventListener('canplay', onMeta);
+      this.audio.addEventListener('canplay', onMeta, opts);
     });
   }
 
@@ -209,7 +214,8 @@ export class MediaTrack {
         }
       }
     }
-    if (this.epoch !== myEpoch) {
+    // A destroyed track released its element, another track may be using it by now
+    if (this.epoch !== myEpoch && this.state !== 'destroyed') {
       try {
         this.audio.pause();
       } catch (e) { /* ignore */
@@ -266,13 +272,6 @@ export class MediaTrack {
       this._handlers.ended = null;
     } catch (e) { /* ignore */
     }
-    // Drop the source so the browser frees the connection and the buffer.
-    // Removing the attribute doesn't raise the error an empty src does.
-    try {
-      this.audio.removeAttribute('src');
-      this.audio.load();
-      this.audio.remove();
-    } catch (e) { /* ignore */
-    }
+    if (this.ownsAudio) releaseAudio(this.audio);
   }
 }
