@@ -60,7 +60,26 @@ export const MediaManager = new class IMediaManager {
     }
   }
 
+  // What iOS and other systems show on the lock screen and in their media controls
+  setupMediaSession() {
+    if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+    const { serverDisplayName, logoImage } = getGlobalState().settings;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: serverDisplayName || 'OpenAudioMc',
+      artist: 'OpenAudioMc',
+      artwork: logoImage ? [{ src: logoImage }] : [],
+    });
+    // The server decides what plays and where it is in the track, so the system controls must not seek or skip
+    ['seekto', 'seekbackward', 'seekforward', 'previoustrack', 'nexttrack'].forEach((action) => {
+      try {
+        navigator.mediaSession.setActionHandler(action, () => {});
+      } catch (e) { /* this browser doesn't know the action */
+      }
+    });
+  }
+
   async postBoot() {
+    this.setupMediaSession();
     if (this.startSound != null) {
       try {
         const engineChannel = this.engine.ensureChannel('startsound', 100);
