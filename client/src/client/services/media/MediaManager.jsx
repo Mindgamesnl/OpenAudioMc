@@ -94,8 +94,7 @@ export const MediaManager = new class IMediaManager {
     // An endless duration makes the system show a live stream, without a scrub bar
     try {
       navigator.mediaSession.setPositionState({ duration: Infinity, playbackRate: 1, position: 0 });
-    } catch (e) {
-      debugLog(`[media session] position state failed, ${e.name}: ${e.message}`);
+    } catch (e) { /* Safari doesn't accept an endless duration and keeps its scrub bar */
     }
     if (!this.mediaSessionLogged) {
       this.mediaSessionLogged = true;
