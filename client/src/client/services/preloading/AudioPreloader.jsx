@@ -3,6 +3,7 @@ import { PreloadedMedia } from './PreloadedMedia';
 import { debugLog, feedDebugValue } from '../debugging/DebugService';
 import { DebugStatistic } from '../debugging/DebugStatistic';
 import { isProxyRequired, proxifyUrl, skipCors } from '../media/utils/corsutil';
+import { releaseAudio } from '../../medialib/AudioPool';
 
 export const AudioPreloader = new class IAudPreload {
   constructor() {
@@ -30,7 +31,8 @@ export const AudioPreloader = new class IAudPreload {
     // handle errors
     media.onErr(() => {
       debugLog(`Preloaded media failed: ${source}`);
-      this.findAndRemoveMedia(source, true);
+      // Only release it when it was still waiting here, a track that took it releases it itself
+      if (this.findAndRemoveMedia(source, true) === media) releaseAudio(media.audio);
     });
   }
 
@@ -103,8 +105,9 @@ export const AudioPreloader = new class IAudPreload {
 
     const bypassBuffer = skipCors(source);
 
-    if (bypassBuffer) {
+    if (bypassBuffer && media != null) {
       // reset the media
+      releaseAudio(media.audio);
       media = null;
     }
 
@@ -116,6 +119,7 @@ export const AudioPreloader = new class IAudPreload {
         // log
         if (media != null) {
           debugLog(`Preloaded media was not cors safe, adapting source to ${source}`);
+          releaseAudio(media.audio);
         }
       }
       // Create a fresh preloaded media element (metadata-only). If CORS is required, enable crossOrigin.

@@ -19,6 +19,7 @@ import { FadeToCtx, OAC } from '../components/contexts';
 import { VERSION } from '../build';
 import { isValidHttps } from './util/sslcheck';
 import { SeededTestData } from './config/TestData';
+import { unlockAudioPool } from './medialib/AudioPool';
 
 class OpenAudioAppContainer extends React.Component {
   static contextType = FadeToCtx;
@@ -119,6 +120,7 @@ class OpenAudioAppContainer extends React.Component {
   }
 
   handleGlobalClick() {
+    unlockAudioPool();
     if (this.props.currentUser == null) return;
     if (this.state.allowedToUnlock) {
       if (!this.state.didUnlock) {
