@@ -22,6 +22,7 @@ function reportFailure(track) {
 }
 
 export async function handleCreateMedia(data) {
+  debugLog(`create media ${data.media.mediaId}, source ${data.media.source}`);
   // Load and play outside the lock, a slow or broken source must not block other packets
   let track = null;
   await MEDIA_MUTEX.lock();

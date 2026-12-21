@@ -1,5 +1,6 @@
 import { TimeService } from '../services/time/TimeService';
 import { audioSignal, releaseAudio, takeAudio } from './AudioPool';
+import { debugLog } from '../services/debugging/DebugService';
 
 export class MediaTrack {
   constructor({
@@ -44,6 +45,11 @@ export class MediaTrack {
     this.timers = new Set();
     this.onFinish = new Set();
     this._handlers = { ended: null, error: null };
+  }
+
+  log(message) {
+    const a = this.audio;
+    debugLog(`[track ${this.id}] ${message} (t=${a.currentTime.toFixed(2)} ready=${a.readyState} net=${a.networkState} paused=${a.paused})`);
   }
 
   setTimerInterval(fn, ms) {
@@ -100,6 +106,10 @@ export class MediaTrack {
   async load() {
     if (this.state !== 'idle') return;
     this.state = 'loading';
+    this.log(`load ${this.audio.src}`);
+    ['playing', 'pause', 'waiting', 'stalled', 'suspend', 'ended'].forEach((type) => {
+      this.audio.addEventListener(type, () => this.log(`event ${type}`), { signal: audioSignal(this.audio) });
+    });
     const endGuard = (fn) => (...args) => {
       if (this.state === 'destroyed' || this.state === 'stopped') return;
       fn(...args);
@@ -108,6 +118,7 @@ export class MediaTrack {
     const onErr = endGuard(() => {
       this.failed = true;
       this.errorCode = this.audio.error ? this.audio.error.code : null;
+      this.log(`error code ${this.errorCode}: ${this.audio.error ? this.audio.error.message : ''}`);
       if (this._loadDone) this._loadDone();
       this.stop();
     });
@@ -135,6 +146,7 @@ export class MediaTrack {
     const hasMeta = () => this.audio && ((Number.isFinite(this.audio.duration) && this.audio.duration > 0) || this.audio.readyState >= 1);
     if (hasMeta()) {
       this.state = 'ready';
+      this.log('metadata was already loaded');
       return;
     }
     await new Promise((resolve) => {
@@ -142,6 +154,7 @@ export class MediaTrack {
       const onMeta = endGuard(() => {
         cleanup();
         this.state = 'ready';
+        this.log(`metadata loaded, duration ${this.audio.duration}`);
         resolve();
       });
       const cleanup = () => {
@@ -202,11 +215,14 @@ export class MediaTrack {
     const myEpoch = ++this.epoch;
     this.state = 'playing';
     this.applyStartDateIfAny();
+    this.log(`play, volume ${this.audio.volume} muted ${this.audio.muted}`);
     const prom = this.audio.play();
     if (prom && typeof prom.then === 'function') {
       try {
         await prom;
+        this.log('play started');
       } catch (e) {
+        this.log(`play rejected, ${e && e.name}: ${e && e.message}`);
         // AbortError is a normal stop during start. Anything else means the browser refused to play.
         if (e && e.name !== 'AbortError') {
           // eslint-disable-next-line no-console
@@ -236,6 +252,7 @@ export class MediaTrack {
     if (this.state === 'stopped' || this.state === 'destroyed') return;
     this.epoch++;
     this.state = 'stopped';
+    this.log('stop');
     this.clearAllTimers();
     try {
       this.audio.pause();

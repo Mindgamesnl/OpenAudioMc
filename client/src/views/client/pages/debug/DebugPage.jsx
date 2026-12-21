@@ -131,7 +131,7 @@ class DebugPage extends React.Component {
             {' '}
             <kbd className="oa-kbd">d</kbd>
             {' '}
-            to close
+            or tap the version number 5 times to close
           </span>
         </div>
 

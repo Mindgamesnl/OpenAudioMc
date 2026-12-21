@@ -12,8 +12,8 @@ export default function CompactLogViewer({ log }) {
     );
   }
 
-  // Get recent logs (last 50)
-  const recentLogs = log.slice(-50);
+  const recentLogs = log;
+  const copyLog = () => navigator.clipboard.writeText(log.map((entry) => entry.message || entry.text || String(entry)).join('\n'));
 
   const getLogLevelColor = (level) => {
     switch (level?.toLowerCase()) {
@@ -42,9 +42,9 @@ export default function CompactLogViewer({ log }) {
     <div className="oa-panel">
       <div className="oa-strip oa-strip-s">
         <h3 className="oa-pix">System logs</h3>
-        <span>
-          {`Showing ${Math.min(50, log.length)} of ${log.length}`}
-        </span>
+        <button type="button" className="oa-btn oa-btn-small" onClick={copyLog}>
+          {`Copy ${log.length} lines`}
+        </button>
       </div>
 
       <div className="max-h-64 overflow-y-auto p-2">

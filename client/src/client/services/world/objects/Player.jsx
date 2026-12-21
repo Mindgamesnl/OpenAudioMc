@@ -1,5 +1,6 @@
 import { SpatialAudioListener } from '../../rendering/CustomSpatialRenderer';
 import { haltCriticalError } from '../../../../state/store';
+import { debugLog } from '../../debugging/DebugService';
 
 export class Player {
   constructor(world, location, pitch, yaw) {
@@ -12,6 +13,9 @@ export class Player {
     this.audioCtx = new audioContextType({
       latencyHint: 'interactive',
     });
+
+    debugLog(`[audio context] created, state ${this.audioCtx.state}`);
+    this.audioCtx.addEventListener('statechange', () => debugLog(`[audio context] state ${this.audioCtx.state}`));
 
     // compile our module
     this.audioCtx.audioWorklet.addModule('assets/spatial-audio-processor.js')
