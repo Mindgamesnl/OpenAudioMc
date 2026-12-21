@@ -221,6 +221,7 @@ export class MediaTrack {
       try {
         await prom;
         this.log('play started');
+        if (MediaTrack.onPlayStarted) MediaTrack.onPlayStarted();
       } catch (e) {
         this.log(`play rejected, ${e && e.name}: ${e && e.message}`);
         // AbortError is a normal stop during start. Anything else means the browser refused to play.
