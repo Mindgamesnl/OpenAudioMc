@@ -12,6 +12,14 @@ import { ArrowRight, Loader2, Mic } from 'lucide-react';
 
 export let premadeAudioStream = null;
 
+// Stops the microphone that was opened in step 1. Returns false when there was none.
+export function releasePremadeAudioStream() {
+  if (!premadeAudioStream) return false;
+  premadeAudioStream.getTracks().forEach((track) => track.stop());
+  premadeAudioStream = null;
+  return true;
+}
+
 class BedrockAuthFlowContent extends React.Component {
   static contextType = FadeToCtx;
 
@@ -79,12 +87,7 @@ class BedrockAuthFlowContent extends React.Component {
   }
 
   changeMicInput(id) {
-    if (premadeAudioStream) {
-      premadeAudioStream.getTracks().forEach((track) => {
-        track.stop();
-      });
-      premadeAudioStream = null;
-    }
+    releasePremadeAudioStream();
 
     this.setState({
       microphonePermissionsGranted: false,

@@ -20,6 +20,7 @@ import { VERSION } from '../build';
 import { isValidHttps } from './util/sslcheck';
 import { SeededTestData } from './config/TestData';
 import { unlockAudioPool } from './medialib/AudioPool';
+import { releasePremadeAudioStream } from '../views/login/platforms/bedrock/BedrockAuthFlow';
 
 class OpenAudioAppContainer extends React.Component {
   static contextType = FadeToCtx;
@@ -199,6 +200,9 @@ class OpenAudioAppContainer extends React.Component {
           serverHasVoiceChat: true,
         },
       });
+    } else if (releasePremadeAudioStream()) {
+      // The bedrock flow opens the microphone before it knows the server. On iOS an open microphone cuts off other audio.
+      debugLog('Server has no voice chat, closed the microphone');
     }
 
     if (serverData.useTranslations) {
